@@ -15,7 +15,7 @@ It is a single file, nothing to install. Windows 10 or 11. Older versions are on
 ### Is it safe?
 
 - The full source code is in this repository. You can read it, and you can build the .exe yourself (see below).
-- VirusTotal report for version 1.2: [open the report](https://www.virustotal.com/gui/file/f29f4a46aaee17dc5062084c3af5a528f1fba2e94a275c60203d81b9d020b961). For version 1.1 ([report](https://www.virustotal.com/gui/file/94a438304745657410d7c4cb1632929ff21f29ab8d9f9ddba189277c7f4694fb)), two of 67 engines flagged it with a generic machine-learning guess and the rest found nothing. That is common for new, unsigned macro tools, because sending key presses is what a macro does.
+- VirusTotal report for version 1.2: [open the report](https://www.virustotal.com/gui/file/f29f4a46aaee17dc5062084c3af5a528f1fba2e94a275c60203d81b9d020b961). Two of 69 engines flagged it with a generic machine-learning guess (the same two as for [version 1.1](https://www.virustotal.com/gui/file/94a438304745657410d7c4cb1632929ff21f29ab8d9f9ddba189277c7f4694fb)); the rest found nothing. That is common for new, unsigned macro tools, because sending key presses is what a macro does.
 - The app does not connect to the internet. It only sends key presses and clicks to the game window.
 
 ### About the Windows warning
