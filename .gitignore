@@ -1,0 +1,3 @@
+# The built app is published under Releases, not in the repository.
+*.exe
+*.pdb
