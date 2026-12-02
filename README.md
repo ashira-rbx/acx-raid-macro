@@ -8,11 +8,19 @@ It walks through the three raid stages, picks a card, fights the boss, opens the
 
 ## Download
 
-Get `ACX Raid Macro.exe` from the [Releases](../../releases) page. It is a single file, nothing to install. Windows 10 or 11.
+**[Download ACX.Raid.Macro.exe](https://github.com/ashira-rbx/acx-raid-macro/releases/latest/download/ACX.Raid.Macro.exe)**
+
+It is a single file, nothing to install. Windows 10 or 11. Older versions are on the [Releases](../../releases) page.
+
+### Is it safe?
+
+- The full source code is in this repository. You can read it, and you can build the .exe yourself (see below).
+- VirusTotal scan of version 1.1: [open the report](https://www.virustotal.com/gui/file/94a438304745657410d7c4cb1632929ff21f29ab8d9f9ddba189277c7f4694fb). Two of 67 engines flagged it with a generic machine-learning guess; the rest found nothing. That is common for new, unsigned macro tools, because sending key presses is what a macro does.
+- The app does not connect to the internet. It only sends key presses and clicks to the game window.
 
 ### About the Windows warning
 
-The app is not signed, so Windows may show a blue "Windows protected your PC" box, and some antivirus programs can flag it by mistake. Click **More info**, then **Run anyway**. The full source code is in this repository, and you can build the .exe yourself (see below).
+The app is not signed, so Windows may show a blue "Windows protected your PC" box. Click **More info**, then **Run anyway**.
 
 ## How to use
 
