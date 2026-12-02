@@ -14,7 +14,7 @@ enum AppMode {
 
 final class MacroApp: NSObject, NSApplicationDelegate, NSWindowDelegate, NSTextFieldDelegate {
     static let appTitle = "ACX Raid Macro"
-    static let versionText = "Mac test build 3"
+    static let versionText = "Mac test build 4"
 
     var mode = AppMode.normal
 
@@ -32,6 +32,7 @@ final class MacroApp: NSObject, NSApplicationDelegate, NSWindowDelegate, NSTextF
     var navKeyLabel: NSTextField!
     var chestKeyLabel: NSTextField!
     var hotkeyPopup: NSPopUpButton!
+    var keyModePopup: NSPopUpButton!
     var chestBig: NSButton!
     var chestSmall: NSButton!
     var guardCheck: NSButton!
@@ -54,6 +55,8 @@ final class MacroApp: NSObject, NSApplicationDelegate, NSWindowDelegate, NSTextF
     var testClicks: [String] = []
     var testStarted = false
     var testDone = false
+    var testDirect = false
+    var testBadFlags = false
 
     var isSpecialMode: Bool {
         if case .normal = mode { return false }
@@ -285,22 +288,30 @@ final class MacroApp: NSObject, NSApplicationDelegate, NSWindowDelegate, NSTextF
         v.addSubview(hotkeyPopup)
         addLabel(v, "On a MacBook hold fn while you press the F key (fn + F8).", x0, 126, 390, 16, size: 11, gray: true)
 
-        addLabel(v, "Fight time for each room (seconds)", x0, 162, 380, bold: true)
+        addLabel(v, "How keys are sent:", x0, 153, 150)
+        keyModePopup = NSPopUpButton(frame: NSRect(x: x0 + 150, y: 148, width: 240, height: 26), pullsDown: false)
+        keyModePopup.addItem(withTitle: "Normal")
+        keyModePopup.addItem(withTitle: "Straight to Roblox")
+        keyModePopup.target = self
+        keyModePopup.action = #selector(keyModeChanged)
+        v.addSubview(keyModePopup)
+
+        addLabel(v, "Fight time for each room (seconds)", x0, 192, 380, bold: true)
         for r in 0..<3 {
-            let l = addLabel(v, "Room \(r + 1)", x0 + 86 + CGFloat(r) * 80, 188, 64, size: 12, gray: true)
+            let l = addLabel(v, "Room \(r + 1)", x0 + 86 + CGFloat(r) * 80, 218, 64, size: 12, gray: true)
             l.alignment = .center
         }
         for s in 1...3 {
-            let y = 210 + CGFloat(s - 1) * 28
+            let y = 240 + CGFloat(s - 1) * 28
             addLabel(v, "Stage \(s)", x0, y + 3, 80)
             for r in 1...3 {
                 addNumber(v, "fight_s\(s)_r\(r)", x0 + 86 + CGFloat(r - 1) * 80, y)
             }
         }
-        addRow(v, "Boss fight:", "fight_boss", x0, 300, 240)
-        addRow(v, "Extra seconds added to every fight:", "extra_fight", x0, 328, 240)
+        addRow(v, "Boss fight:", "fight_boss", x0, 330, 240)
+        addRow(v, "Extra seconds added to every fight:", "extra_fight", x0, 358, 240)
 
-        summaryLabel = addLabel(v, "", x0, 372, 390, 36, size: 12, gray: true, wrap: true)
+        summaryLabel = addLabel(v, "", x0, 402, 390, 36, size: 12, gray: true, wrap: true)
 
         // ---- right column
         addLabel(v, "Menus and loading (seconds)", x1, 10, 380, bold: true)
@@ -379,6 +390,7 @@ final class MacroApp: NSObject, NSApplicationDelegate, NSWindowDelegate, NSTextF
         "WHAT TO CHANGE WHEN SOMETHING GOES WRONG\n" +
         "- It walks on before the enemies are dead: Settings > Fight time. Raise one room, or use \"Extra seconds\" for all of them.\n" +
         "- The card, Next Stage or Retry is not selected: raise \"Pause between menu key presses\".\n" +
+        "- Some keys do nothing in the game (for example it only walks forward): Settings > Keys > How keys are sent > Straight to Roblox.\n" +
         "- The UI navigation does not open: Settings > Keys > Menu navigation key > Change, then press the key that opens it for you.\n" +
         "- You have no key for the big chest: Settings > Chest > Small chest only (no key needed).\n" +
         "- It starts walking while the stage is still loading: raise the loading times.\n" +
@@ -413,6 +425,7 @@ final class MacroApp: NSObject, NSApplicationDelegate, NSWindowDelegate, NSTextF
         var hk = profile.get("hotkey").uppercased()
         if hotkeyPopup.itemTitles.firstIndex(of: hk) == nil { hk = "F8"; profile.set("hotkey", hk) }
         hotkeyPopup.selectItem(withTitle: hk)
+        keyModePopup.selectItem(at: profile.getI("mac_key_mode") == 1 ? 1 : 0)
         let small = profile.get("chest") == "small"
         chestBig.state = small ? .off : .on
         chestSmall.state = small ? .on : .off
@@ -494,6 +507,10 @@ final class MacroApp: NSObject, NSApplicationDelegate, NSWindowDelegate, NSTextF
         if let t = hotkeyPopup.titleOfSelectedItem { profile.set("hotkey", t) }
         registerHotkey()
         refreshRunUI(running: runner.isRunning)
+    }
+
+    @objc func keyModeChanged() {
+        profile.set("mac_key_mode", keyModePopup.indexOfSelectedItem == 1 ? "1" : "0")
     }
 
     func registerHotkey() {
@@ -656,7 +673,7 @@ final class MacroApp: NSObject, NSApplicationDelegate, NSWindowDelegate, NSTextF
         a.addButton(withTitle: "Cancel")
         if a.runModal() != .alertFirstButtonReturn { return }
         var p = Profile.builtIn()
-        for k in ["mac_nav_key", "mac_interact_key", "nav_key", "interact_key", "hotkey"] { p.set(k, profile.get(k)) }
+        for k in ["mac_nav_key", "mac_interact_key", "mac_key_mode", "nav_key", "interact_key", "hotkey"] { p.set(k, profile.get(k)) }
         profile = p
         profilePath = nil
         refreshAll()
@@ -742,6 +759,7 @@ final class MacroApp: NSObject, NSApplicationDelegate, NSWindowDelegate, NSTextF
         }
         saveState()
         addLog(section >= 0 ? "Testing section \(section + 1)." : "Macro started.")
+        addLog(MacroApp.versionText + ", macOS " + ProcessInfo.processInfo.operatingSystemVersionString + ", keyboard layout " + Input.keyboardLayout() + ".")
         runner.start(profile, onlySection: section, countdown: countdown)
         refreshRunUI(running: true)
         wasRunning = true
@@ -818,7 +836,14 @@ final class MacroApp: NSObject, NSApplicationDelegate, NSWindowDelegate, NSTextF
         let ms = Int(ev.timestamp * 1000) % 100000
         switch ev.type {
         case .keyDown:
-            if !ev.isARepeat { testEvents.append("d\(ev.keyCode)"); print("  key down \(ev.keyCode) at \(ms)") }
+            if !ev.isARepeat {
+                testEvents.append("d\(ev.keyCode)")
+                let f = ev.modifierFlags.intersection([.function, .control, .option, .command, .shift])
+                let arrow = ev.keyCode >= 123 && ev.keyCode <= 126
+                let bad = arrow ? !f.subtracting(.function).isEmpty : !f.isEmpty
+                if bad { testBadFlags = true }
+                print("  key down \(ev.keyCode) at \(ms)" + (bad ? "  UNEXPECTED MODIFIER FLAGS \(f.rawValue)" : ""))
+            }
         case .keyUp:
             testEvents.append("u\(ev.keyCode)"); print("  key up   \(ev.keyCode) at \(ms)")
         case .leftMouseDown, .leftMouseUp:
@@ -844,6 +869,8 @@ final class MacroApp: NSObject, NSApplicationDelegate, NSWindowDelegate, NSTextF
         }
         guard var p = try? Profile.parse(MacroApp.inputTestSteps) else { print("RESULT: FAIL (test steps do not parse)"); exit(1) }
         p.set("loops", "1")
+        p.set("mac_key_mode", testDirect ? "1" : "0")
+        print("keys are sent " + (testDirect ? "straight to the app" : "the normal way"))
         profile = p
         runner.targetOverride = own
         testStarted = true
@@ -862,7 +889,7 @@ final class MacroApp: NSObject, NSApplicationDelegate, NSWindowDelegate, NSTextF
         print("keys got:      " + got)
         print("keys expected: " + MacroApp.inputTestExpected)
         print("clicks: " + testClicks.joined(separator: ", "))
-        let keysOk = got == MacroApp.inputTestExpected
+        let keysOk = got == MacroApp.inputTestExpected && !testBadFlags
         let clicksOk = testClicks.count == 2 && !testClicks.contains("WRONG PLACE")
         print("RESULT: keys " + (keysOk ? "PASS" : "FAIL") + ", click " + (clicksOk ? "PASS" : "FAIL"))
         fflush(stdout)

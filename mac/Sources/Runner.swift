@@ -35,6 +35,7 @@ final class Runner {
     private var guardFocus = true
     private var due = 0.0
     private var tap = 140.0
+    private var direct = false
     private var startTime = 0.0
     private var clockRunning = false
     private var lastFocusCheck = 0.0
@@ -125,6 +126,8 @@ final class Runner {
             reason: "Raid macro is running")
         do {
             tap = max(20, p.getD("tap_ms"))
+            direct = p.getI("mac_key_mode") == 1
+            Input.resetModifiers()
             let own = ProcessInfo.processInfo.processIdentifier
             var game: pid_t = 0
             if targetOverride != 0 {
@@ -151,6 +154,7 @@ final class Runner {
                 throw StopRun(why: "Not started: Roblox was not the active app.")
             }
             guardFocus = p.getI("focus_guard") != 0
+            say("Keyboard state at the start: " + Input.keyboardState() + ". Keys are sent " + (direct ? "straight to the game." : "the normal way."))
 
             update { $0.state = "Running" }
             lock.lock(); startTime = Runner.now(); clockRunning = true; lock.unlock()
@@ -251,18 +255,18 @@ final class Runner {
 
     private func keyDown(_ key: String) throws {
         let c = try code(key)
-        Input.key(c, down: true)
+        Input.key(c, down: true, directTo: direct ? target : 0)
         if !held.contains(c) { held.append(c) }
     }
 
     private func keyUp(_ key: String) throws {
         let c = try code(key)
-        Input.key(c, down: false)
+        Input.key(c, down: false, directTo: direct ? target : 0)
         held.removeAll { $0 == c }
     }
 
     private func releaseAll() {
-        for c in held { Input.key(c, down: false) }
+        for c in held { Input.key(c, down: false, directTo: direct ? target : 0) }
         held.removeAll()
         if mouseHeld { Input.mouseLeft(mousePos, down: false); mouseHeld = false }
     }

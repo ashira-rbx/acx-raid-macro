@@ -33,6 +33,8 @@ After you download a newer build, remove the app from that list with the **-** b
 
 Roblox has to stay the active app. If you switch to another app, the macro stops and lets go of all keys.
 
+If some keys do nothing in the game (for example the character only walks forward), go to Settings > Keys > How keys are sent and choose **Straight to Roblox**.
+
 If the menus do not open, go to Settings > Keys > Menu navigation key > Change and press the key that opens the Roblox UI navigation on your keyboard.
 
 ## What to report after testing

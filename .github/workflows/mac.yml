@@ -47,6 +47,13 @@ jobs:
         run: |
           "mac/build/ACX Raid Macro.app/Contents/MacOS/ACX Raid Macro" --inputtest 2>&1 | tee mac/build/inputtest.txt
 
+      - name: Key press test, straight to the app
+        shell: bash
+        continue-on-error: true
+        timeout-minutes: 3
+        run: |
+          "mac/build/ACX Raid Macro.app/Contents/MacOS/ACX Raid Macro" --inputtest-direct 2>&1 | tee mac/build/inputtest-direct.txt
+
       - name: Keep the result
         if: always()
         uses: actions/upload-artifact@v4
@@ -56,5 +63,6 @@ jobs:
             mac/build/ACX-Raid-Macro-mac.zip
             mac/build/selftest.txt
             mac/build/inputtest.txt
+            mac/build/inputtest-direct.txt
             mac/build/shots
           if-no-files-found: warn

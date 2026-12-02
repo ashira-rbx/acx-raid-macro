@@ -70,8 +70,9 @@ let application = NSApplication.shared
 let delegate = MacroApp()
 if let i = arguments.firstIndex(of: "--snapshot"), i + 1 < arguments.count {
     delegate.mode = .snapshot(arguments[i + 1])
-} else if arguments.contains("--inputtest") {
+} else if arguments.contains("--inputtest") || arguments.contains("--inputtest-direct") {
     delegate.mode = .inputTest
+    delegate.testDirect = arguments.contains("--inputtest-direct")
 }
 application.delegate = delegate
 application.setActivationPolicy(.regular)

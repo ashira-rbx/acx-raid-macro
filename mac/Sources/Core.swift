@@ -205,6 +205,7 @@ struct Profile {
         ("nav_key", "43"), ("interact_key", "18"),
         ("mac_nav_key", "42"),        // key code 42: the \ key
         ("mac_interact_key", "14"),   // key code 14: E
+        ("mac_key_mode", "0"),        // 0: keys go through macOS like real key presses, 1: straight to the game
         ("hotkey", "F8"),
         ("fight_s1_r1", "10"), ("fight_s1_r2", "10"), ("fight_s1_r3", "10"),
         ("fight_s2_r1", "10"), ("fight_s2_r2", "10"), ("fight_s2_r3", "10"),

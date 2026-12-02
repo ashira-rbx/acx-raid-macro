@@ -8,15 +8,53 @@ import Foundation
 
 enum Input {
     // Sends one key down or key up. "code" is a macOS virtual key code (a physical key position).
-    static func key(_ code: Int, down: Bool) {
+    // Shift, Ctrl, Alt or Cmd that the macro itself is holding down (only the runner thread touches this).
+    private static var heldModifiers = CGEventFlags()
+
+    static func resetModifiers() {
+        heldModifiers = CGEventFlags()
+    }
+
+    private static let functionKeys: Set<Int> = [122, 120, 99, 118, 96, 97, 98, 100, 101, 109, 103, 111]
+
+    // "directTo" is 0 for the normal way (the key goes through macOS like a real key press),
+    // or the game's process id to hand the key straight to the game.
+    static func key(_ code: Int, down: Bool, directTo pid: pid_t = 0) {
         let src = CGEventSource(stateID: .hidSystemState)
         guard let e = CGEvent(keyboardEventSource: src, virtualKey: CGKeyCode(code), keyDown: down) else { return }
-        e.post(tap: .cghidEventTap)
+        var mod = CGEventFlags()
+        switch code {
+        case 56, 60: mod = .maskShift
+        case 59, 62: mod = .maskControl
+        case 58, 61: mod = .maskAlternate
+        case 55, 54: mod = .maskCommand
+        default: break
+        }
+        if !mod.isEmpty {
+            if down { heldModifiers.insert(mod) } else { heldModifiers.remove(mod) }
+        }
+        // The modifier flags are always set by hand. A new event otherwise copies the keyboard's current
+        // state, and right after the F8 hotkey that state still says "fn is down". A and D would then
+        // arrive as fn+A and fn+D, which macOS takes for its own shortcuts instead of giving them to the game.
+        var flags = heldModifiers
+        if code >= 123 && code <= 126 {
+            flags.insert(.maskNumericPad)     // real arrow keys carry these two flags
+            flags.insert(.maskSecondaryFn)
+        } else if functionKeys.contains(code) {
+            flags.insert(.maskSecondaryFn)    // and real F keys this one
+        }
+        e.flags = flags
+        if pid != 0 {
+            e.postToPid(pid)
+        } else {
+            e.post(tap: .cghidEventTap)
+        }
     }
 
     static func mouseMove(_ p: CGPoint) {
         let src = CGEventSource(stateID: .hidSystemState)
         guard let e = CGEvent(mouseEventSource: src, mouseType: .mouseMoved, mouseCursorPosition: p, mouseButton: .left) else { return }
+        e.flags = heldModifiers
         e.post(tap: .cghidEventTap)
     }
 
@@ -25,7 +63,29 @@ enum Input {
         guard let e = CGEvent(mouseEventSource: src, mouseType: down ? .leftMouseDown : .leftMouseUp,
                               mouseCursorPosition: p, mouseButton: .left) else { return }
         e.setIntegerValueField(.mouseEventClickState, value: 1)
+        e.flags = heldModifiers
         e.post(tap: .cghidEventTap)
+    }
+
+    // Which modifier keys macOS currently believes are down, as text for the log.
+    static func keyboardState() -> String {
+        let f = CGEventSource.flagsState(.hidSystemState)
+        var names: [String] = []
+        if f.contains(.maskSecondaryFn) { names.append("fn") }
+        if f.contains(.maskShift) { names.append("shift") }
+        if f.contains(.maskControl) { names.append("control") }
+        if f.contains(.maskAlternate) { names.append("option") }
+        if f.contains(.maskCommand) { names.append("command") }
+        if f.contains(.maskAlphaShift) { names.append("caps lock") }
+        if f.contains(.maskNumericPad) { names.append("keypad") }
+        return names.isEmpty ? "nothing held" : names.joined(separator: " + ")
+    }
+
+    static func keyboardLayout() -> String {
+        guard let src = TISCopyCurrentKeyboardInputSource()?.takeRetainedValue(),
+              let ptr = TISGetInputSourceProperty(src, kTISPropertyInputSourceID) else { return "unknown" }
+        let id = Unmanaged<CFString>.fromOpaque(ptr).takeUnretainedValue() as String
+        return id.replacingOccurrences(of: "com.apple.keylayout.", with: "")
     }
 
     // macOS only lets an app press keys in other apps after the user allowed it under
