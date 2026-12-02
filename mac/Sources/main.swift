@@ -49,7 +49,7 @@ func selfTest() -> Int32 {
         "[section] Test\r\nwhen=always\r\nenabled=1\r\nhold W 1000 ; walk\r\nwait fight_boss-6400\r\npress NAV\r\nclick 61.7 55.3 clicks 1100\r\n"
     if let w = try? Profile.parse(windowsFile) {
         flag("a file from the Windows app opens", w.sections.count == 1 && w.sections[0].steps.count == 4 && w.get("chest") == "small")
-        check("its length", w.sectionMs(w.sections[0]), 1000 + 18600 + 140 + 3 * 180 + 2 * 1100)
+        check("its length", w.sectionMs(w.sections[0]), 22480)   // 1000 + 18600 + 140 + 3 x 180 + 2 x 1100
     } else {
         flag("a file from the Windows app opens", false)
     }
