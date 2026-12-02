@@ -14,7 +14,7 @@ enum AppMode {
 
 final class MacroApp: NSObject, NSApplicationDelegate, NSWindowDelegate, NSTextFieldDelegate {
     static let appTitle = "ACX Raid Macro"
-    static let versionText = "Mac test build 2"
+    static let versionText = "Mac test build 3"
 
     var mode = AppMode.normal
 
@@ -369,10 +369,11 @@ final class MacroApp: NSObject, NSApplicationDelegate, NSWindowDelegate, NSTextF
         "After you download a newer version of this app, remove it from that list (the minus button) and add it again.\n" +
         "\n" +
         "HOW TO USE\n" +
-        "1. Start the raid in Anime Champions X and wait until you can move in Stage 1.\n" +
-        "2. Press the hotkey (F8 unless you changed it; on a MacBook hold fn as well). The macro starts right away.\n" +
+        "1. Turn on Auto Sprint in the game's settings. The walking in the macro is timed for sprinting.\n" +
+        "2. Start the raid in Anime Champions X and wait until you can move in Stage 1.\n" +
+        "3. Press the hotkey (F8 unless you changed it; on a MacBook hold fn as well). The macro starts right away.\n" +
         "    Or click Start here: the app switches to Roblox and starts after the countdown.\n" +
-        "3. Press the hotkey again to stop. Without a stop the macro repeats the raid forever.\n" +
+        "4. Press the hotkey again to stop. Without a stop the macro repeats the raid forever.\n" +
         "Roblox has to stay the active app. If you switch away, the macro stops and lets go of all keys.\n" +
         "\n" +
         "WHAT TO CHANGE WHEN SOMETHING GOES WRONG\n" +

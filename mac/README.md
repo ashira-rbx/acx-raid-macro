@@ -26,9 +26,10 @@ After you download a newer build, remove the app from that list with the **-** b
 
 ## Use
 
-1. Start the raid and wait until you can move in Stage 1.
-2. Press **F8**. On a MacBook hold **fn** as well (fn + F8). The macro starts right away.
-3. Press it again to stop.
+1. Turn on **Auto Sprint** in the game's settings. The walking in the macro is timed for sprinting.
+2. Start the raid and wait until you can move in Stage 1.
+3. Press **F8**. On a MacBook hold **fn** as well (fn + F8). The macro starts right away.
+4. Press it again to stop.
 
 Roblox has to stay the active app. If you switch to another app, the macro stops and lets go of all keys.
 
