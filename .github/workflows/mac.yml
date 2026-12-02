@@ -1,0 +1,55 @@
+name: Mac build
+
+# Builds the Mac app on one of GitHub's Mac machines whenever the Mac code changes.
+on:
+  push:
+    branches: [mac-test, main]
+    paths:
+      - 'mac/**'
+      - '.github/workflows/mac.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: macos-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Build the app
+        shell: bash
+        run: bash mac/build.sh
+
+      - name: Check the built-in macro
+        shell: bash
+        run: |
+          "mac/build/ACX Raid Macro.app/Contents/MacOS/ACX Raid Macro" --selftest | tee mac/build/selftest.txt
+
+      - name: Pictures of the window
+        shell: bash
+        continue-on-error: true
+        timeout-minutes: 3
+        run: |
+          "mac/build/ACX Raid Macro.app/Contents/MacOS/ACX Raid Macro" --snapshot mac/build/shots
+
+      - name: Key press test
+        shell: bash
+        continue-on-error: true
+        timeout-minutes: 3
+        run: |
+          "mac/build/ACX Raid Macro.app/Contents/MacOS/ACX Raid Macro" --inputtest 2>&1 | tee mac/build/inputtest.txt
+
+      - name: Keep the result
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: acx-raid-macro-mac
+          path: |
+            mac/build/ACX-Raid-Macro-mac.zip
+            mac/build/selftest.txt
+            mac/build/inputtest.txt
+            mac/build/shots
+          if-no-files-found: warn
