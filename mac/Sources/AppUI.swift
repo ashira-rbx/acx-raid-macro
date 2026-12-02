@@ -14,7 +14,7 @@ enum AppMode {
 
 final class MacroApp: NSObject, NSApplicationDelegate, NSWindowDelegate, NSTextFieldDelegate {
     static let appTitle = "ACX Raid Macro"
-    static let versionText = "Mac test build 1"
+    static let versionText = "Mac test build 2"
 
     var mode = AppMode.normal
 
@@ -44,6 +44,7 @@ final class MacroApp: NSObject, NSApplicationDelegate, NSWindowDelegate, NSTextF
     var appliedStepsText = ""
     var capturing: String?
     var lastMessage = ""
+    var startupNote = ""
     var wasRunning = false
     var timer: Timer?
     var keyMonitor: Any?
@@ -88,6 +89,7 @@ final class MacroApp: NSObject, NSApplicationDelegate, NSWindowDelegate, NSTextF
             window.makeKeyAndOrderFront(nil)
             NSApp.activate(ignoringOtherApps: true)
             addLog(MacroApp.appTitle + " - " + MacroApp.versionText + ". Made by Ashira RBX.")
+            if !startupNote.isEmpty { addLog(startupNote) }
             if Input.trusted(prompt: true) {
                 lastMessage = "Ready. Go into the raid and press " + profile.get("hotkey") + " to start."
             } else {
@@ -575,7 +577,9 @@ final class MacroApp: NSObject, NSApplicationDelegate, NSWindowDelegate, NSTextF
     func loadStartupProfile() {
         let path = MacroApp.statePath()
         guard let text = try? String(contentsOfFile: path, encoding: .utf8) else { return }
-        if let p = try? Profile.parse(text), !p.sections.isEmpty { profile = p }
+        guard var p = try? Profile.parse(text), !p.sections.isEmpty else { return }
+        if p.upgradeUntouchedSteps() { startupNote = "The macro steps were updated to the new version. Your settings were kept." }
+        profile = p
     }
 
     func saveState() {

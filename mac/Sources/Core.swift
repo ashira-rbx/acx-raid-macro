@@ -425,6 +425,37 @@ struct Profile {
         return t
     }
 
+    // Fingerprints of the built-in steps of earlier versions (1.0 and 1.1), the same values as in the Windows app.
+    static let oldBuiltInSteps = ["14593edbdae53050", "ef23fdc1b5823dda"]
+
+    // Fingerprint of the sections (names, conditions and steps), without the on/off ticks.
+    func stepsHash() -> String {
+        var text = ""
+        for sec in sections {
+            text += sec.name + "\n" + sec.when + "\n"
+            for st in sec.steps { text += st.toLine() + "\n" }
+        }
+        var h: UInt64 = 14695981039346656037
+        for u in text.utf16 {
+            h ^= UInt64(u)
+            h = h &* 1099511628211
+        }
+        let hex = String(h, radix: 16)
+        return String(repeating: "0", count: max(0, 16 - hex.count)) + hex
+    }
+
+    // If the steps are still exactly the built-in steps of an older version (nobody edited them),
+    // replace them with the current built-in steps. Settings are kept.
+    mutating func upgradeUntouchedSteps() -> Bool {
+        if !Profile.oldBuiltInSteps.contains(stepsHash()) { return false }
+        var fresh = Profile.builtIn()
+        if fresh.sections.count == sections.count {
+            for i in 0..<sections.count { fresh.sections[i].enabled = sections[i].enabled }
+        }
+        sections = fresh.sections
+        return true
+    }
+
     func sectionsText() -> String {
         var out = ""
         for sec in sections {

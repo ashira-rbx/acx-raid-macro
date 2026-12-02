@@ -2,7 +2,7 @@
 
 The Mac version of the raid macro for **Anime Champions X**, made by **Ashira RBX**.
 
-This is a first test build. It has the same settings and the same macro steps as the Windows app (version 1.1), but it has not been played through a full raid on a Mac yet.
+This is a first test build. It has the same settings and the same macro steps as the Windows app (version 1.2), but it has not been played through a full raid on a Mac yet.
 
 Works on macOS 11 or newer, on Apple silicon (M1 and later) and Intel Macs.
 

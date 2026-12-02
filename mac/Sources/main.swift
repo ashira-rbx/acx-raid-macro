@@ -28,16 +28,17 @@ func selfTest() -> Int32 {
     flag("five sections", p.sections.count == 5)
     if p.sections.count != 5 { return 1 }
 
-    // The same numbers as the Windows app (version 1.1) with the default settings.
-    check("Stage 1", p.sectionMs(p.sections[0]), 85981)
-    check("Stage 2", p.sectionMs(p.sections[1]), 90089)
-    check("Stage 3", p.sectionMs(p.sections[2]), 89824)
-    check("Boss + big and small chest", p.sectionMs(p.sections[3]), 71853)
-    check("Boss + small chest", p.sectionMs(p.sections[4]), 72173)
-    check("One run, big chest", p.loopMs(), 337747)
+    // The same numbers as the Windows app (version 1.2) with the default settings.
+    check("Stage 1", p.sectionMs(p.sections[0]), 86221)
+    check("Stage 2", p.sectionMs(p.sections[1]), 88189)
+    check("Stage 3", p.sectionMs(p.sections[2]), 87924)
+    check("Boss + big and small chest", p.sectionMs(p.sections[3]), 69713)
+    check("Boss + small chest", p.sectionMs(p.sections[4]), 70033)
+    check("One run, big chest", p.loopMs(), 332047)
     var small = p
     small.set("chest", "small")
-    check("One run, small chest", small.loopMs(), 338067)
+    check("One run, small chest", small.loopMs(), 332367)
+    flag("the steps are exactly the Windows 1.2 steps", p.stepsHash() == "29db7a705c9064b2")
 
     let text = p.serialize()
     if let again = try? Profile.parse(text) {
