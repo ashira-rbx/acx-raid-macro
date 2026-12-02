@@ -15,7 +15,7 @@ It is a single file, nothing to install. Windows 10 or 11. Older versions are on
 ### Is it safe?
 
 - The full source code is in this repository. You can read it, and you can build the .exe yourself (see below).
-- VirusTotal scan of version 1.1: [open the report](https://www.virustotal.com/gui/file/94a438304745657410d7c4cb1632929ff21f29ab8d9f9ddba189277c7f4694fb). Two of 67 engines flagged it with a generic machine-learning guess; the rest found nothing. That is common for new, unsigned macro tools, because sending key presses is what a macro does.
+- VirusTotal report for version 1.2: [open the report](https://www.virustotal.com/gui/file/f29f4a46aaee17dc5062084c3af5a528f1fba2e94a275c60203d81b9d020b961). For version 1.1 ([report](https://www.virustotal.com/gui/file/94a438304745657410d7c4cb1632929ff21f29ab8d9f9ddba189277c7f4694fb)), two of 67 engines flagged it with a generic machine-learning guess and the rest found nothing. That is common for new, unsigned macro tools, because sending key presses is what a macro does.
 - The app does not connect to the internet. It only sends key presses and clicks to the game window.
 
 ### About the Windows warning
@@ -24,9 +24,10 @@ The app is not signed, so Windows may show a blue "Windows protected your PC" bo
 
 ## How to use
 
-1. Start the raid and wait until you can move in Stage 1.
-2. Press **F8**. The macro starts right away.
-3. Press **F8** again to stop.
+1. Turn on **Auto Sprint** in the game's settings. The walking in the macro is timed for sprinting.
+2. Start the raid and wait until you can move in Stage 1.
+3. Press **F8**. The macro starts right away.
+4. Press **F8** again to stop.
 
 Roblox has to stay the active window. If you switch to another window, the macro stops and lets go of all keys.
 

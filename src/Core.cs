@@ -558,6 +558,38 @@ namespace AcxRaidMacro
             return t;
         }
 
+        // Fingerprints of the built-in steps of earlier versions (1.0 and 1.1).
+        static readonly string[] OldBuiltInSteps = new string[] { "14593edbdae53050", "ef23fdc1b5823dda" };
+
+        // Fingerprint of the sections (names, conditions and steps), without the on/off ticks.
+        public string StepsHash()
+        {
+            StringBuilder sb = new StringBuilder();
+            foreach (Section s in Sections)
+            {
+                sb.Append(s.Name).Append('\n').Append(s.When).Append('\n');
+                foreach (Step st in s.Steps) sb.Append(st.ToLine()).Append('\n');
+            }
+            ulong h = 14695981039346656037UL;
+            unchecked
+            {
+                for (int i = 0; i < sb.Length; i++) { h ^= sb[i]; h *= 1099511628211UL; }
+            }
+            return h.ToString("x16");
+        }
+
+        // If the steps are still exactly the built-in steps of an older version (nobody edited them),
+        // replace them with the current built-in steps. Settings are kept.
+        public bool UpgradeUntouchedSteps()
+        {
+            if (Array.IndexOf(OldBuiltInSteps, StepsHash()) < 0) return false;
+            Profile fresh = BuiltIn();
+            if (fresh.Sections.Count == Sections.Count)
+                for (int i = 0; i < Sections.Count; i++) fresh.Sections[i].Enabled = Sections[i].Enabled;
+            Sections = fresh.Sections;
+            return true;
+        }
+
         public Profile Clone()
         {
             Profile p = new Profile();
