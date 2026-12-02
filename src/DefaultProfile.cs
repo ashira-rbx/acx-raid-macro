@@ -46,7 +46,7 @@ hold A 1531
 wait 141
 hold W 1156
 wait fight_s1_r3
-press NAV ; Pick the card
+press NAV ; Pick the card (menu navigation on)
 wait menu_delay
 press Right
 wait menu_delay
@@ -59,6 +59,8 @@ wait menu_delay
 press Right
 wait menu_delay
 press Enter
+wait 100
+press NAV ; Menu navigation off
 wait load_stage
 
 [section] Stage 2
@@ -106,9 +108,7 @@ hold A 1563
 wait 297
 hold W 1078
 wait fight_s2_r3
-press NAV ; Pick the card
-wait menu_delay
-press NAV
+press NAV ; Pick the card (menu navigation on)
 wait menu_delay
 press Right
 wait menu_delay
@@ -121,6 +121,8 @@ wait menu_delay
 press Right
 wait menu_delay
 press Enter
+wait 100
+press NAV ; Menu navigation off
 wait load_stage
 
 [section] Stage 3
@@ -160,9 +162,7 @@ hold A 1546
 wait 172
 hold W 1125
 wait fight_s3_r3
-press NAV ; Pick the card
-wait menu_delay
-press NAV
+press NAV ; Pick the card (menu navigation on)
 wait menu_delay
 press Right
 wait menu_delay
@@ -175,6 +175,8 @@ wait menu_delay
 press Right
 wait menu_delay
 press Enter
+wait 100
+press NAV ; Menu navigation off
 wait load_boss
 
 [section] Boss + big and small chest
@@ -198,8 +200,6 @@ press INTERACT e_presses 300 ; Open the big and small chest
 wait 2800
 click 61.7 55.3 clicks 1100 ; Click to continue
 wait 2150
-press NAV ; Menu navigation off
-wait menu_delay
 press NAV ; Menu navigation on
 wait menu_delay
 press Down
@@ -236,8 +236,6 @@ press INTERACT ; Open the small chest
 wait 4625
 click 79.5 49.9 1 1100 ; Click to continue
 wait 6560
-press NAV ; Menu navigation off
-wait menu_delay
 press NAV ; Menu navigation on
 wait menu_delay
 press Right ; Select Retry

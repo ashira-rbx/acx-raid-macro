@@ -13,8 +13,8 @@ using System.Windows.Forms;
 [assembly: AssemblyDescription("Raid macro for Anime Champions X, made by Ashira RBX")]
 [assembly: AssemblyCompany("Ashira RBX")]
 [assembly: AssemblyCopyright("Made by Ashira RBX")]
-[assembly: AssemblyVersion("1.1.0.0")]
-[assembly: AssemblyFileVersion("1.1.0.0")]
+[assembly: AssemblyVersion("1.2.0.0")]
+[assembly: AssemblyFileVersion("1.2.0.0")]
 
 namespace AcxRaidMacro
 {
@@ -558,10 +558,11 @@ namespace AcxRaidMacro
             tabs.SelectedIndexChanged += delegate { help.Select(0, 0); };
             help.Text =
                 "HOW TO USE\r\n" +
-                "1. Start the raid in Anime Champions X and wait until you can move in Stage 1.\r\n" +
-                "2. Press the hotkey (F8 unless you changed it). The macro starts right away.\r\n" +
+                "1. Turn on Auto Sprint in the game's settings. The walking in the macro is timed for sprinting.\r\n" +
+                "2. Start the raid in Anime Champions X and wait until you can move in Stage 1.\r\n" +
+                "3. Press the hotkey (F8 unless you changed it). The macro starts right away.\r\n" +
                 "    Or click Start here: the app switches to Roblox and starts after the countdown.\r\n" +
-                "3. Press the hotkey again to stop. Without a stop the macro repeats the raid forever.\r\n" +
+                "4. Press the hotkey again to stop. Without a stop the macro repeats the raid forever.\r\n" +
                 "Roblox has to stay the active window. If you switch away, the macro stops and lets go of all keys.\r\n" +
                 "\r\n" +
                 "WHAT TO CHANGE WHEN SOMETHING GOES WRONG\r\n" +
@@ -574,7 +575,7 @@ namespace AcxRaidMacro
                 "CHANGING THE MACRO ITSELF\r\n" +
                 "The Steps tab shows every key press. Pick a section, pick a step and edit it below the list.\r\n" +
                 "A time is a number of milliseconds, or the name of a setting such as fight_s1_r1 or menu_delay,\r\n" +
-                "optionally with + or - milliseconds (fight_boss-11400). \"Test this section\" plays only that section once.\r\n" +
+                "optionally with + or - milliseconds (fight_boss-6400). \"Test this section\" plays only that section once.\r\n" +
                 "NAV is the menu navigation key and INTERACT is the chest key from the Settings tab.\r\n" +
                 "Click positions are percentages of the game window, so they fit every screen size.\r\n" +
                 "\r\n" +
@@ -625,7 +626,9 @@ namespace AcxRaidMacro
             if (p == null) p = DefaultProfileOrSide();
             foreach (Section s in p.Sections)
                 if (s.Name == "Boss + big chest" && s.When == "chest:big") s.Name = "Boss + big and small chest";
+            bool upgraded = p.UpgradeUntouchedSteps();
             SetProfile(p, null, false);
+            if (upgraded) AddLog("The macro steps were updated to the new version. Your settings were kept.");
             AddLog("Ready. Start the raid, then press " + prof.Get("hotkey") + ".");
         }
 
