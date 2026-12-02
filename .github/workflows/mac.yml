@@ -14,7 +14,12 @@ permissions:
 
 jobs:
   build:
-    runs-on: macos-latest
+    # Two kinds of Mac machine are tried, because one kind is sometimes fully booked. Both build the same app.
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [macos-latest, macos-15-intel]
+    runs-on: ${{ matrix.os }}
     timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
@@ -46,7 +51,7 @@ jobs:
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: acx-raid-macro-mac
+          name: acx-raid-macro-mac-${{ matrix.os }}
           path: |
             mac/build/ACX-Raid-Macro-mac.zip
             mac/build/selftest.txt
