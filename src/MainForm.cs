@@ -635,7 +635,7 @@ namespace AcxRaidMacro
             bool upgraded = p.UpgradeUntouchedSteps();
             SetProfile(p, null, false);
             if (upgraded) AddLog("The macro steps were updated to the new version. Your settings were kept.");
-            if (raised) AddLog("New defaults: third rooms that were still at 10 seconds are now 15, and a boss fight that was still at 20 seconds is now 25. You can change them back in the settings.");
+            if (raised) AddLog("New defaults: third rooms that were still at 10 seconds are now 20, and a boss fight that was still at 20 seconds is now 30. You can change them back in the settings.");
             AddLog("Ready. Start the raid, then press " + prof.Get("hotkey") + ".");
         }
 

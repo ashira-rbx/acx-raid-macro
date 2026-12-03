@@ -599,7 +599,7 @@ final class MacroApp: NSObject, NSApplicationDelegate, NSWindowDelegate, NSTextF
         if p.upgradeUntouchedSteps() { startupNote = "The macro steps were updated to the new version. Your settings were kept." }
         if Profile.isOldSettingsText(text) && p.upgradeOldDefaults() {
             if !startupNote.isEmpty { startupNote += "\n" }
-            startupNote += "New defaults: third rooms that were still at 10 seconds are now 15, and a boss fight that was still at 20 seconds is now 25. You can change them back in the settings."
+            startupNote += "New defaults: third rooms that were still at 10 seconds are now 20, and a boss fight that was still at 20 seconds is now 30. You can change them back in the settings."
         }
         profile = p
     }

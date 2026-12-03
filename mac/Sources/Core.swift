@@ -207,10 +207,10 @@ struct Profile {
         ("mac_interact_key", "14"),   // key code 14: E
         ("mac_key_mode", "0"),        // 0: keys go through macOS like real key presses, 1: straight to the game
         ("hotkey", "F8"),
-        ("fight_s1_r1", "10"), ("fight_s1_r2", "10"), ("fight_s1_r3", "15"),
-        ("fight_s2_r1", "10"), ("fight_s2_r2", "10"), ("fight_s2_r3", "15"),
-        ("fight_s3_r1", "10"), ("fight_s3_r2", "10"), ("fight_s3_r3", "15"),
-        ("fight_boss", "25"),
+        ("fight_s1_r1", "10"), ("fight_s1_r2", "10"), ("fight_s1_r3", "20"),
+        ("fight_s2_r1", "10"), ("fight_s2_r2", "10"), ("fight_s2_r3", "20"),
+        ("fight_s3_r1", "10"), ("fight_s3_r2", "10"), ("fight_s3_r3", "20"),
+        ("fight_boss", "30"),
         ("extra_fight", "0"),
         ("menu_delay", "2"),
         ("card_wait", "5"),
@@ -235,15 +235,15 @@ struct Profile {
         return !text.lowercased().contains("settings_ver=")
     }
 
-    // Version 1.3 raised two defaults: every third room from 10 to 15 seconds and the boss fight from 20 to 25.
+    // Version 1.3 raised two defaults: every third room from 10 to 20 seconds and the boss fight from 20 to 30.
     // For settings saved by an older version: a value that is still at the old default gets the new one.
     mutating func upgradeOldDefaults() -> Bool {
         var changed = false
         for stage in 1...3 {
             let k = "fight_s\(stage)_r3"
-            if getD(k) == 10 { s[k] = "15"; changed = true }
+            if getD(k) == 10 { s[k] = "20"; changed = true }
         }
-        if getD("fight_boss") == 20 { s["fight_boss"] = "25"; changed = true }
+        if getD("fight_boss") == 20 { s["fight_boss"] = "30"; changed = true }
         return changed
     }
 

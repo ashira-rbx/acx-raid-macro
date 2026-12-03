@@ -29,24 +29,24 @@ func selfTest() -> Int32 {
     if p.sections.count != 5 { return 1 }
 
     // The same numbers as the Windows app (version 1.3) with the default settings.
-    check("Stage 1", p.sectionMs(p.sections[0]), 91221)
-    check("Stage 2", p.sectionMs(p.sections[1]), 93189)
-    check("Stage 3", p.sectionMs(p.sections[2]), 92924)
-    check("Boss + big and small chest", p.sectionMs(p.sections[3]), 74713)
-    check("Boss + small chest", p.sectionMs(p.sections[4]), 75033)
-    check("One run, big chest", p.loopMs(), 352047)
+    check("Stage 1", p.sectionMs(p.sections[0]), 96221)
+    check("Stage 2", p.sectionMs(p.sections[1]), 98189)
+    check("Stage 3", p.sectionMs(p.sections[2]), 97924)
+    check("Boss + big and small chest", p.sectionMs(p.sections[3]), 79713)
+    check("Boss + small chest", p.sectionMs(p.sections[4]), 80033)
+    check("One run, big chest", p.loopMs(), 372047)
     var small = p
     small.set("chest", "small")
-    check("One run, small chest", small.loopMs(), 352367)
+    check("One run, small chest", small.loopMs(), 372367)
     flag("the steps are exactly the Windows steps (unchanged since 1.2)", p.stepsHash() == "29db7a705c9064b2")
 
     // Settings saved by an older version: values still at the old defaults get the new ones, others are kept.
     let oldText = "ACX-RAID-MACRO 1\n[settings]\nfight_s1_r3=10\nfight_s2_r3=12.5\nfight_s3_r3=10\nfight_s1_r1=10\nfight_boss=20\n\n[section] Test\nwait 100\n"
     if var old = try? Profile.parse(oldText) {
         let changed = Profile.isOldSettingsText(oldText) && old.upgradeOldDefaults()
-        flag("old saved settings get the new third-room defaults", changed && old.get("fight_s1_r3") == "15" &&
-             old.get("fight_s2_r3") == "12.5" && old.get("fight_s3_r3") == "15" && old.get("fight_s1_r1") == "10")
-        flag("old saved settings get the new boss default", old.get("fight_boss") == "25")
+        flag("old saved settings get the new third-room defaults", changed && old.get("fight_s1_r3") == "20" &&
+             old.get("fight_s2_r3") == "12.5" && old.get("fight_s3_r3") == "20" && old.get("fight_s1_r1") == "10")
+        flag("old saved settings get the new boss default", old.get("fight_boss") == "30")
         flag("settings saved by this version are left alone", !Profile.isOldSettingsText(old.serialize()))
     } else {
         flag("old saved settings open", false)

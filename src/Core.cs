@@ -304,10 +304,10 @@ namespace AcxRaidMacro
             new string[] { "nav_key", "43" },        // scan code 0x2B: the \ key (# on UK/EU keyboards)
             new string[] { "interact_key", "18" },   // scan code 0x12: E
             new string[] { "hotkey", "F8" },
-            new string[] { "fight_s1_r1", "10" }, new string[] { "fight_s1_r2", "10" }, new string[] { "fight_s1_r3", "15" },
-            new string[] { "fight_s2_r1", "10" }, new string[] { "fight_s2_r2", "10" }, new string[] { "fight_s2_r3", "15" },
-            new string[] { "fight_s3_r1", "10" }, new string[] { "fight_s3_r2", "10" }, new string[] { "fight_s3_r3", "15" },
-            new string[] { "fight_boss", "25" },
+            new string[] { "fight_s1_r1", "10" }, new string[] { "fight_s1_r2", "10" }, new string[] { "fight_s1_r3", "20" },
+            new string[] { "fight_s2_r1", "10" }, new string[] { "fight_s2_r2", "10" }, new string[] { "fight_s2_r3", "20" },
+            new string[] { "fight_s3_r1", "10" }, new string[] { "fight_s3_r2", "10" }, new string[] { "fight_s3_r3", "20" },
+            new string[] { "fight_boss", "30" },
             new string[] { "extra_fight", "0" },
             new string[] { "menu_delay", "2" },
             new string[] { "card_wait", "5" },
@@ -333,7 +333,7 @@ namespace AcxRaidMacro
             return text.IndexOf("settings_ver=", StringComparison.OrdinalIgnoreCase) < 0;
         }
 
-        // Version 1.3 raised two defaults: every third room from 10 to 15 seconds and the boss fight from 20 to 25.
+        // Version 1.3 raised two defaults: every third room from 10 to 20 seconds and the boss fight from 20 to 30.
         // For settings saved by an older version: a value that is still at the old default gets the new one.
         public bool UpgradeOldDefaults()
         {
@@ -341,9 +341,9 @@ namespace AcxRaidMacro
             for (int stage = 1; stage <= 3; stage++)
             {
                 string k = "fight_s" + stage + "_r3";
-                if (GetD(k) == 10) { S[k] = "15"; changed = true; }
+                if (GetD(k) == 10) { S[k] = "20"; changed = true; }
             }
-            if (GetD("fight_boss") == 20) { S["fight_boss"] = "25"; changed = true; }
+            if (GetD("fight_boss") == 20) { S["fight_boss"] = "30"; changed = true; }
             return changed;
         }
 
