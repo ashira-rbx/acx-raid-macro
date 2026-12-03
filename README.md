@@ -8,25 +8,30 @@ It walks through the three raid stages, picks a card, fights the boss, opens the
 
 ## Download
 
-**[Download ACX.Raid.Macro.exe](https://github.com/ashira-rbx/acx-raid-macro/releases/latest/download/ACX.Raid.Macro.exe)**
+| | Download | Works on |
+| --- | --- | --- |
+| **Windows** | **[ACX.Raid.Macro.exe](https://github.com/ashira-rbx/acx-raid-macro/releases/latest/download/ACX.Raid.Macro.exe)** | Windows 10 or 11. A single file, nothing to install. |
+| **Mac** | **[ACX-Raid-Macro-mac.zip](https://github.com/ashira-rbx/acx-raid-macro/releases/latest/download/ACX-Raid-Macro-mac.zip)** | macOS 11 or newer, Apple silicon and Intel. Follow the [Mac install steps](mac/README.md), macOS asks for two approvals before the app can open and press keys. |
 
-It is a single file, nothing to install. Windows 10 or 11. Older versions are on the [Releases](../../releases) page.
+Older versions are on the [Releases](../../releases) page.
 
 ### Is it safe?
 
-- The full source code is in this repository. You can read it, and you can build the .exe yourself (see below).
-- VirusTotal report for version 1.2: [open the report](https://www.virustotal.com/gui/file/f29f4a46aaee17dc5062084c3af5a528f1fba2e94a275c60203d81b9d020b961). Two of 69 engines flagged it with a generic machine-learning guess (the same two as for [version 1.1](https://www.virustotal.com/gui/file/94a438304745657410d7c4cb1632929ff21f29ab8d9f9ddba189277c7f4694fb)); the rest found nothing. That is common for new, unsigned macro tools, because sending key presses is what a macro does.
+- The full source code is in this repository. You can read it, and you can build the app yourself (see below). The Mac app is built by GitHub's own machines straight from this code.
+- VirusTotal report for the Windows app, version 1.2: [open the report](https://www.virustotal.com/gui/file/f29f4a46aaee17dc5062084c3af5a528f1fba2e94a275c60203d81b9d020b961). Two of 69 engines flagged it with a generic machine-learning guess (the same two as for [version 1.1](https://www.virustotal.com/gui/file/94a438304745657410d7c4cb1632929ff21f29ab8d9f9ddba189277c7f4694fb)); the rest found nothing. That is common for new, unsigned macro tools, because sending key presses is what a macro does. Version 1.3 only changes default times; its file has not been scanned yet.
 - The app does not connect to the internet. It only sends key presses and clicks to the game window.
 
 ### About the Windows warning
 
 The app is not signed, so Windows may show a blue "Windows protected your PC" box. Click **More info**, then **Run anyway**.
 
+On a Mac the first start is blocked for the same reason. The [Mac install steps](mac/README.md) show how to open it.
+
 ## How to use
 
 1. Turn on **Auto Sprint** in the game's settings. The walking in the macro is timed for sprinting.
 2. Start the raid and wait until you can move in Stage 1.
-3. Press **F8**. The macro starts right away.
+3. Press **F8** (on a MacBook: fn + F8). The macro starts right away.
 4. Press **F8** again to stop.
 
 Roblox has to stay the active window. If you switch to another window, the macro stops and lets go of all keys.
@@ -48,6 +53,8 @@ The **Steps** tab shows every key press of the macro. You can edit, add, delete 
 ## Build it yourself
 
 Double-click `src/build.bat`. It uses the C# compiler that ships with Windows, so there is nothing to install. The .exe appears next to the `src` folder.
+
+The Mac app is in the `mac` folder, see [mac/README.md](mac/README.md).
 
 | File | What it is |
 | --- | --- |

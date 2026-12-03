@@ -207,10 +207,10 @@ struct Profile {
         ("mac_interact_key", "14"),   // key code 14: E
         ("mac_key_mode", "0"),        // 0: keys go through macOS like real key presses, 1: straight to the game
         ("hotkey", "F8"),
-        ("fight_s1_r1", "10"), ("fight_s1_r2", "10"), ("fight_s1_r3", "10"),
-        ("fight_s2_r1", "10"), ("fight_s2_r2", "10"), ("fight_s2_r3", "10"),
-        ("fight_s3_r1", "10"), ("fight_s3_r2", "10"), ("fight_s3_r3", "10"),
-        ("fight_boss", "20"),
+        ("fight_s1_r1", "10"), ("fight_s1_r2", "10"), ("fight_s1_r3", "15"),
+        ("fight_s2_r1", "10"), ("fight_s2_r2", "10"), ("fight_s2_r3", "15"),
+        ("fight_s3_r1", "10"), ("fight_s3_r2", "10"), ("fight_s3_r3", "15"),
+        ("fight_boss", "25"),
         ("extra_fight", "0"),
         ("menu_delay", "2"),
         ("card_wait", "5"),
@@ -225,7 +225,27 @@ struct Profile {
         ("countdown", "5"),
         ("focus_guard", "1"),
         ("topmost", "1"),
+        ("settings_ver", settingsVer),   // which defaults the file was saved with, see upgradeOldDefaults
     ]
+
+    // Files saved before version 1.3 have no settings_ver line.
+    static let settingsVer = "2"
+
+    static func isOldSettingsText(_ text: String) -> Bool {
+        return !text.lowercased().contains("settings_ver=")
+    }
+
+    // Version 1.3 raised two defaults: every third room from 10 to 15 seconds and the boss fight from 20 to 25.
+    // For settings saved by an older version: a value that is still at the old default gets the new one.
+    mutating func upgradeOldDefaults() -> Bool {
+        var changed = false
+        for stage in 1...3 {
+            let k = "fight_s\(stage)_r3"
+            if getD(k) == 10 { s[k] = "15"; changed = true }
+        }
+        if getD("fight_boss") == 20 { s["fight_boss"] = "25"; changed = true }
+        return changed
+    }
 
     static let timeVars = ["fight_s1_r1", "fight_s1_r2", "fight_s1_r3", "fight_s2_r1", "fight_s2_r2", "fight_s2_r3",
                            "fight_s3_r1", "fight_s3_r2", "fight_s3_r3", "fight_boss",
@@ -526,6 +546,7 @@ struct Profile {
                 throw ProfileError(message: "Line \(i + 1): \(e.message)")
             }
         }
+        p.s["settings_ver"] = settingsVer
         if let err = p.validate() { throw ProfileError(message: err) }
         return p
     }

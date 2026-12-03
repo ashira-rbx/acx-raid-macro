@@ -1,14 +1,14 @@
-# ACX Raid Macro for Mac (test build)
+# ACX Raid Macro for Mac
 
 The Mac version of the raid macro for **Anime Champions X**, made by **Ashira RBX**.
 
-This is a first test build. It has the same settings and the same macro steps as the Windows app (version 1.2), but it has not been played through a full raid on a Mac yet.
+It has the same settings and the same macro steps as the Windows app, and it opens the same `.acxmacro` files.
 
 Works on macOS 11 or newer, on Apple silicon (M1 and later) and Intel Macs.
 
 ## Install
 
-1. Download `ACX-Raid-Macro-mac.zip` and double-click it to unpack it.
+1. **[Download ACX-Raid-Macro-mac.zip](https://github.com/ashira-rbx/acx-raid-macro/releases/latest/download/ACX-Raid-Macro-mac.zip)** and double-click it to unpack it.
 2. Drag **ACX Raid Macro** into your **Applications** folder and open it from there.
 3. macOS says it cannot check the app, because it is not signed with a paid Apple developer account. Click **Done**.
 4. Open **System Settings > Privacy & Security**, scroll down to "ACX Raid Macro was blocked" and click **Open Anyway**.
@@ -22,7 +22,7 @@ macOS blocks key presses from an app until you allow it.
 2. Switch on **ACX Raid Macro**. If it is not in the list, click **+** and pick it from Applications.
 3. Quit the app and open it again.
 
-After you download a newer build, remove the app from that list with the **-** button and add it again. macOS treats every new build as a different app.
+After you download a newer version, remove the app from that list with the **-** button and add it again. macOS treats every new version as a different app.
 
 ## Use
 
@@ -33,20 +33,18 @@ After you download a newer build, remove the app from that list with the **-** b
 
 Roblox has to stay the active app. If you switch to another app, the macro stops and lets go of all keys.
 
-If some keys do nothing in the game (for example the character only walks forward), go to Settings > Keys > How keys are sent and choose **Straight to Roblox**.
+## If something does not work
 
-If the menus do not open, go to Settings > Keys > Menu navigation key > Change and press the key that opens the Roblox UI navigation on your keyboard.
+| Problem | What to change |
+| --- | --- |
+| Nothing happens in the game | Check the Accessibility step above, then quit and reopen the app |
+| Some keys do nothing (for example the character only walks forward) | Settings > Keys > How keys are sent > **Straight to Roblox** |
+| The menus do not open | Settings > Keys > Menu navigation key > Change, then press the key that opens the Roblox UI navigation on your keyboard |
+| It walks on before the enemies are dead | Raise the fight time for that room |
+| The card, Next Stage or Retry is not selected | Raise "Pause between menu key presses" |
+| It starts walking while the stage is still loading | Raise the loading times |
 
-## What to report after testing
-
-- Did the app open, and did the Accessibility step work?
-- Does F8 (or fn + F8) start and stop the macro while you are in Roblox?
-- Does the character walk? Does it reach each room?
-- Is the card picked, and is Next Stage pressed?
-- Is the chest opened, does "click to continue" work, and is Retry pressed?
-- Your Mac model, macOS version, and whether Roblox was full screen or in a window.
-
-The **Log** tab in the app shows what happened. A screenshot of it helps.
+The **Log** tab in the app shows what happened. If you ask for help, send a screenshot of it together with your macOS version.
 
 ## Build it yourself
 

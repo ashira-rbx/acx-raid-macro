@@ -304,10 +304,10 @@ namespace AcxRaidMacro
             new string[] { "nav_key", "43" },        // scan code 0x2B: the \ key (# on UK/EU keyboards)
             new string[] { "interact_key", "18" },   // scan code 0x12: E
             new string[] { "hotkey", "F8" },
-            new string[] { "fight_s1_r1", "10" }, new string[] { "fight_s1_r2", "10" }, new string[] { "fight_s1_r3", "10" },
-            new string[] { "fight_s2_r1", "10" }, new string[] { "fight_s2_r2", "10" }, new string[] { "fight_s2_r3", "10" },
-            new string[] { "fight_s3_r1", "10" }, new string[] { "fight_s3_r2", "10" }, new string[] { "fight_s3_r3", "10" },
-            new string[] { "fight_boss", "20" },
+            new string[] { "fight_s1_r1", "10" }, new string[] { "fight_s1_r2", "10" }, new string[] { "fight_s1_r3", "15" },
+            new string[] { "fight_s2_r1", "10" }, new string[] { "fight_s2_r2", "10" }, new string[] { "fight_s2_r3", "15" },
+            new string[] { "fight_s3_r1", "10" }, new string[] { "fight_s3_r2", "10" }, new string[] { "fight_s3_r3", "15" },
+            new string[] { "fight_boss", "25" },
             new string[] { "extra_fight", "0" },
             new string[] { "menu_delay", "2" },
             new string[] { "card_wait", "5" },
@@ -322,7 +322,30 @@ namespace AcxRaidMacro
             new string[] { "countdown", "5" },
             new string[] { "focus_guard", "1" },
             new string[] { "topmost", "1" },
+            new string[] { "settings_ver", SettingsVer },   // which defaults the file was saved with, see UpgradeOldDefaults
         };
+
+        // Files saved before version 1.3 have no settings_ver line.
+        public const string SettingsVer = "2";
+
+        public static bool IsOldSettingsText(string text)
+        {
+            return text.IndexOf("settings_ver=", StringComparison.OrdinalIgnoreCase) < 0;
+        }
+
+        // Version 1.3 raised two defaults: every third room from 10 to 15 seconds and the boss fight from 20 to 25.
+        // For settings saved by an older version: a value that is still at the old default gets the new one.
+        public bool UpgradeOldDefaults()
+        {
+            bool changed = false;
+            for (int stage = 1; stage <= 3; stage++)
+            {
+                string k = "fight_s" + stage + "_r3";
+                if (GetD(k) == 10) { S[k] = "15"; changed = true; }
+            }
+            if (GetD("fight_boss") == 20) { S["fight_boss"] = "25"; changed = true; }
+            return changed;
+        }
 
         public static readonly string[] TimeVars = new string[] {
             "fight_s1_r1", "fight_s1_r2", "fight_s1_r3", "fight_s2_r1", "fight_s2_r2", "fight_s2_r3",
@@ -664,6 +687,7 @@ namespace AcxRaidMacro
                 try { cur.Steps.Add(Step.Parse(line)); }
                 catch (FormatException e) { throw new FormatException("Line " + (i + 1) + ": " + e.Message); }
             }
+            p.S["settings_ver"] = SettingsVer;
             string err = p.Validate();
             if (err != null) throw new FormatException(err);
             return p;

@@ -14,7 +14,7 @@ enum AppMode {
 
 final class MacroApp: NSObject, NSApplicationDelegate, NSWindowDelegate, NSTextFieldDelegate {
     static let appTitle = "ACX Raid Macro"
-    static let versionText = "Mac test build 4"
+    static let versionText = "version 1.3 for Mac"
 
     var mode = AppMode.normal
 
@@ -597,6 +597,10 @@ final class MacroApp: NSObject, NSApplicationDelegate, NSWindowDelegate, NSTextF
         guard let text = try? String(contentsOfFile: path, encoding: .utf8) else { return }
         guard var p = try? Profile.parse(text), !p.sections.isEmpty else { return }
         if p.upgradeUntouchedSteps() { startupNote = "The macro steps were updated to the new version. Your settings were kept." }
+        if Profile.isOldSettingsText(text) && p.upgradeOldDefaults() {
+            if !startupNote.isEmpty { startupNote += "\n" }
+            startupNote += "New defaults: third rooms that were still at 10 seconds are now 15, and a boss fight that was still at 20 seconds is now 25. You can change them back in the settings."
+        }
         profile = p
     }
 

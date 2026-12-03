@@ -13,8 +13,8 @@ using System.Windows.Forms;
 [assembly: AssemblyDescription("Raid macro for Anime Champions X, made by Ashira RBX")]
 [assembly: AssemblyCompany("Ashira RBX")]
 [assembly: AssemblyCopyright("Made by Ashira RBX")]
-[assembly: AssemblyVersion("1.2.0.0")]
-[assembly: AssemblyFileVersion("1.2.0.0")]
+[assembly: AssemblyVersion("1.3.0.0")]
+[assembly: AssemblyFileVersion("1.3.0.0")]
 
 namespace AcxRaidMacro
 {
@@ -618,9 +618,15 @@ namespace AcxRaidMacro
         void LoadStartupProfile()
         {
             Profile p = null;
+            bool raised = false;
             try
             {
-                if (!NoSavedState && File.Exists(StatePath())) p = Profile.Parse(File.ReadAllText(StatePath()));
+                if (!NoSavedState && File.Exists(StatePath()))
+                {
+                    string text = File.ReadAllText(StatePath());
+                    p = Profile.Parse(text);
+                    if (Profile.IsOldSettingsText(text)) raised = p.UpgradeOldDefaults();
+                }
             }
             catch (Exception e) { AddLog("Saved settings could not be read: " + e.Message); }
             if (p == null) p = DefaultProfileOrSide();
@@ -629,6 +635,7 @@ namespace AcxRaidMacro
             bool upgraded = p.UpgradeUntouchedSteps();
             SetProfile(p, null, false);
             if (upgraded) AddLog("The macro steps were updated to the new version. Your settings were kept.");
+            if (raised) AddLog("New defaults: third rooms that were still at 10 seconds are now 15, and a boss fight that was still at 20 seconds is now 25. You can change them back in the settings.");
             AddLog("Ready. Start the raid, then press " + prof.Get("hotkey") + ".");
         }
 

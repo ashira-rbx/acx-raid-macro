@@ -1,4 +1,4 @@
-// The built-in macro steps (same as ACX Raid Macro 1.2 for Windows).
+// The built-in macro steps (same as ACX Raid Macro for Windows, unchanged since 1.2).
 // Generated from the TinyTask recordings ACXMacrov6 and ACXNoKeys.
 
 let defaultProfileText = """
