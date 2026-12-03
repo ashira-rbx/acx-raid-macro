@@ -18,7 +18,8 @@ Older versions are on the [Releases](../../releases) page.
 ### Is it safe?
 
 - The full source code is in this repository. You can read it, and you can build the app yourself (see below). The Mac app is built by GitHub's own machines straight from this code.
-- VirusTotal report for the Windows app, version 1.2: [open the report](https://www.virustotal.com/gui/file/f29f4a46aaee17dc5062084c3af5a528f1fba2e94a275c60203d81b9d020b961). Two of 69 engines flagged it with a generic machine-learning guess (the same two as for [version 1.1](https://www.virustotal.com/gui/file/94a438304745657410d7c4cb1632929ff21f29ab8d9f9ddba189277c7f4694fb)); the rest found nothing. That is common for new, unsigned macro tools, because sending key presses is what a macro does. Version 1.3 only changes default times; its file has not been scanned yet.
+- VirusTotal report for the Windows app, version 1.3: [open the report](https://www.virustotal.com/gui/file/30a1ee413ce8db42a9bba71c3d08071af938118db7d31b737d9e0e9bbb50ec1b). Two of 69 engines flagged it with a generic machine-learning guess (the same two as for versions [1.2](https://www.virustotal.com/gui/file/f29f4a46aaee17dc5062084c3af5a528f1fba2e94a275c60203d81b9d020b961) and [1.1](https://www.virustotal.com/gui/file/94a438304745657410d7c4cb1632929ff21f29ab8d9f9ddba189277c7f4694fb)); the rest found nothing. That is common for new, unsigned macro tools, because sending key presses is what a macro does.
+- VirusTotal report for the Mac app, version 1.3: [open the report](https://www.virustotal.com/gui/file/766110ad391dd07707729194c2207596ff9153676df28f48e536270bee4ea11d). None of 65 engines flagged it.
 - The app does not connect to the internet. It only sends key presses and clicks to the game window.
 
 ### About the Windows warning
