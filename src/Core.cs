@@ -41,7 +41,34 @@ namespace AcxRaidMacro
         [DllImport("user32.dll")] public static extern bool ShowWindow(IntPtr h, int cmd);
         [DllImport("user32.dll", CharSet = CharSet.Unicode)]
         static extern int GetKeyNameText(int lParam, StringBuilder sb, int n);
+        [DllImport("user32.dll")] static extern uint GetWindowThreadProcessId(IntPtr h, out uint pid);
+        [DllImport("user32.dll")] static extern IntPtr GetKeyboardLayout(uint thread);
         [DllImport("winmm.dll")] public static extern uint timeBeginPeriod(uint ms);
+
+        // The keyboard layout of the program that owns a window (no window: of this app). 0 when Windows does not tell.
+        public static uint LayoutOf(IntPtr hwnd)
+        {
+            uint pid, tid = 0;
+            if (hwnd != IntPtr.Zero) tid = GetWindowThreadProcessId(hwnd, out pid);
+            return (uint)(GetKeyboardLayout(tid).ToInt64() & 0xFFFFFFFF);
+        }
+
+        // The upper half of the value is the layout itself, the lower half the language it is listed under.
+        public static bool LayoutIsUS(uint hkl)
+        {
+            if (hkl == 0) return true;   // unknown: do not warn
+            uint dev = hkl >> 16, lang = hkl & 0xFFFF;
+            return dev == 0x0409 || (dev >= 0xE000 && lang == 0x0409);
+        }
+
+        public static string LayoutName(uint hkl)
+        {
+            if (hkl == 0) return "unknown";
+            int dev = (int)(hkl >> 16), lang = (int)(hkl & 0xFFFF);
+            if (dev == 0x0409) return "English (US)";
+            try { return CultureInfo.GetCultureInfo(dev < 0xE000 ? dev : lang).EnglishName; }
+            catch { return "0x" + hkl.ToString("X8"); }
+        }
         [DllImport("winmm.dll")] public static extern uint timeEndPeriod(uint ms);
 
         static readonly int InputSize = Marshal.SizeOf(typeof(INPUT));
@@ -812,6 +839,7 @@ namespace AcxRaidMacro
         public volatile string SectionName = "";
         public volatile string StepText = "";
         public volatile string State = "";
+        public volatile uint Layout;   // keyboard layout of the game when the run started
         public Stopwatch Clock = new Stopwatch();
 
         public Action<string> Log;        // called on the runner thread
@@ -855,7 +883,7 @@ namespace AcxRaidMacro
             return t == null || t.Join(ms);
         }
 
-        static IntPtr FindRoblox()
+        public static IntPtr FindRoblox()
         {
             try
             {
@@ -904,6 +932,9 @@ namespace AcxRaidMacro
                 if (game != IntPtr.Zero && target != game)
                     throw new StopRun("Not started: Roblox was not the active window.");
                 guard = p.GetI("focus_guard") != 0;
+                Layout = Native.LayoutOf(target);
+                if (!Native.LayoutIsUS(Layout))
+                    Say("Keyboard layout: " + Native.LayoutName(Layout) + ". If the cards, Next Stage or Retry are not selected, switch to English (US) with Win + Space.");
 
                 State = "Running";
                 Clock.Restart();

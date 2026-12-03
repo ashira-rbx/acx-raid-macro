@@ -13,8 +13,8 @@ using System.Windows.Forms;
 [assembly: AssemblyDescription("Raid macro for Anime Champions X, made by Ashira RBX")]
 [assembly: AssemblyCompany("Ashira RBX")]
 [assembly: AssemblyCopyright("Made by Ashira RBX")]
-[assembly: AssemblyVersion("1.3.0.0")]
-[assembly: AssemblyFileVersion("1.3.0.0")]
+[assembly: AssemblyVersion("1.4.0.0")]
+[assembly: AssemblyFileVersion("1.4.0.0")]
 
 namespace AcxRaidMacro
 {
@@ -110,6 +110,7 @@ namespace AcxRaidMacro
         const int HotkeyId = 0xACE;
 
         internal static bool NoSavedState = false;   // tests: ignore and do not write the saved settings
+        internal static uint TestLayout = 0;         // tests: pretend the game uses this keyboard layout
 
         Profile prof;
         string profilePath;
@@ -117,6 +118,12 @@ namespace AcxRaidMacro
         bool loading;
         readonly Runner runner = new Runner();
         string lastResult = "Ready.";
+
+        // the "Not working?" window
+        HelpForm helpForm;
+        bool lastRunWasTest;
+        string lastRunInfo = "no run yet.";
+        readonly Dictionary<string, string> appPrefs = new Dictionary<string, string>();
         float dpiScale = 1f;
 
         // top / bottom
@@ -175,7 +182,15 @@ namespace AcxRaidMacro
             runner.Log = delegate(string s) { Post(delegate { AddLog(s); }); };
             runner.Finished = delegate(string s) { Post(delegate { OnRunFinished(s); }); };
 
+            LoadPrefs();
             LoadStartupProfile();
+            Shown += delegate
+            {
+                // The very first start: show the checklist once.
+                if (NoSavedState || Pref("intro_seen", false)) return;
+                SetPref("intro_seen", true);
+                ShowHelp(HelpTopics.Checklist, 2, null);
+            };
             timer.Interval = 200;
             timer.Tick += delegate { UpdateStatus(); };
             timer.Start();
@@ -254,10 +269,12 @@ namespace AcxRaidMacro
         void BuildTop()
         {
             L(this, "Profile:", 12, 15);
-            lblProfile.AutoSize = true;
-            lblProfile.Location = new Point(62, 15);
+            lblProfile.AutoEllipsis = true;
+            lblProfile.SetBounds(62, 15, 266, 18);
             lblProfile.Font = new Font(Font, FontStyle.Bold);
             Controls.Add(lblProfile);
+            Button help = B(this, "Not working?", 336, 9, 112, 27, delegate { ShowHelp(-1, 0, null); });
+            help.Font = new Font(Font, FontStyle.Bold);
             B(this, "Open...", 456, 9, 76, 27, delegate { OpenProfile(); });
             B(this, "Save", 536, 9, 60, 27, delegate { SaveProfile(false); });
             B(this, "Save as...", 600, 9, 80, 27, delegate { SaveProfile(true); });
@@ -552,6 +569,7 @@ namespace AcxRaidMacro
             TextBox help = new TextBox();
             help.Multiline = true; help.ReadOnly = true; help.TabStop = false;
             help.BorderStyle = BorderStyle.None;
+            help.ScrollBars = ScrollBars.Vertical;
             help.BackColor = SystemColors.Window;
             t.BackColor = SystemColors.Window;
             help.SetBounds(14, 12, 770, 462);
@@ -559,13 +577,15 @@ namespace AcxRaidMacro
             help.Text =
                 "HOW TO USE\r\n" +
                 "1. Turn on Auto Sprint in the game's settings. The walking in the macro is timed for sprinting.\r\n" +
-                "2. Start the raid in Anime Champions X and wait until you can move in Stage 1.\r\n" +
-                "3. Press the hotkey (F8 unless you changed it). The macro starts right away.\r\n" +
+                "2. Turn on Auto Attack in the game. Do this once every time you join the game (new session).\r\n" +
+                "3. Start the raid in Anime Champions X and wait until you can move in Stage 1.\r\n" +
+                "4. Press the hotkey (F8 unless you changed it). The macro starts right away.\r\n" +
                 "    Or click Start here: the app switches to Roblox and starts after the countdown.\r\n" +
-                "4. Press the hotkey again to stop. Without a stop the macro repeats the raid forever.\r\n" +
+                "5. Press the hotkey again to stop. Without a stop the macro repeats the raid forever.\r\n" +
                 "Roblox has to stay the active window. If you switch away, the macro stops and lets go of all keys.\r\n" +
                 "\r\n" +
                 "WHAT TO CHANGE WHEN SOMETHING GOES WRONG\r\n" +
+                "The button \"Not working?\" at the top lists the common problems, what to check and one-click fixes.\r\n" +
                 "- It walks on before the enemies are dead: Settings > Fight time. Raise one room, or use \"Extra seconds\" for all of them.\r\n" +
                 "- The card, Next Stage or Retry is not selected: raise \"Pause between menu key presses\".\r\n" +
                 "- The UI navigation does not open: Settings > Keys > Menu navigation key > Change, then press the key that opens it for you.\r\n" +
@@ -808,6 +828,8 @@ namespace AcxRaidMacro
                 lastResult = "Cannot start. " + err;
                 return;
             }
+            if (helpForm != null) helpForm.Close();
+            lastRunWasTest = onlySection >= 0;
             SaveState();
             AddLog(onlySection >= 0 ? "Testing section \"" + prof.Sections[onlySection].Name + "\"." : "Macro started.");
             runner.Start(prof.Clone(), onlySection, Handle, countdown);
@@ -821,6 +843,193 @@ namespace AcxRaidMacro
             AddLog(reason);
             UpdateStartButton();
             UpdateStatus();
+            lastRunInfo = DescribeLastRun(reason);
+            if (!lastRunWasTest && !NoSavedState && Pref("ask_on_stop", true)) AskAfterEarlyStop(reason);
+        }
+
+        // ---------------------------------------------------------------- the "Not working?" window
+
+        static string PrefsPath()
+        {
+            return Path.Combine(Path.GetDirectoryName(StatePath()), "app.txt");
+        }
+
+        // Things the app remembers about itself (not part of a macro profile).
+        void LoadPrefs()
+        {
+            if (NoSavedState) return;
+            try
+            {
+                if (!File.Exists(PrefsPath())) return;
+                foreach (string line in File.ReadAllLines(PrefsPath()))
+                {
+                    int eq = line.IndexOf('=');
+                    if (eq > 0) appPrefs[line.Substring(0, eq).Trim()] = line.Substring(eq + 1).Trim();
+                }
+            }
+            catch { }
+        }
+
+        bool Pref(string key, bool def)
+        {
+            string v;
+            return appPrefs.TryGetValue(key, out v) ? v != "0" : def;
+        }
+
+        void SetPref(string key, bool value)
+        {
+            appPrefs[key] = value ? "1" : "0";
+            if (NoSavedState) return;
+            try
+            {
+                Directory.CreateDirectory(Path.GetDirectoryName(PrefsPath()));
+                List<string> lines = new List<string>();
+                foreach (KeyValuePair<string, string> kv in appPrefs) lines.Add(kv.Key + "=" + kv.Value);
+                File.WriteAllLines(PrefsPath(), lines.ToArray());
+            }
+            catch { }
+        }
+
+        // The keyboard layout the game uses right now. Without a game window: the one it had at the last start, or this app's own.
+        uint CurrentLayout()
+        {
+            if (TestLayout != 0) return TestLayout;
+            IntPtr game = Runner.FindRoblox();
+            if (game != IntPtr.Zero) return Native.LayoutOf(game);
+            return runner.Layout != 0 ? runner.Layout : Native.LayoutOf(IntPtr.Zero);
+        }
+
+        string DescribeLastRun(string reason)
+        {
+            if (runner.Loop == 0) return reason;
+            string where = "raid " + runner.Loop + ", " + runner.SectionName + ", step " + runner.StepIndex + " of " + runner.StepCount +
+                " (" + runner.StepText + "), after " + Runner.FormatClock(runner.Clock.Elapsed) + ".";
+            if (reason == "Stopped.") return "Stopped by you in " + where;
+            return reason + " It was in " + where;
+        }
+
+        // A run that ends during the first two raids usually means that something went wrong:
+        // a missed Retry, for example, only shows after the first raid.
+        void AskAfterEarlyStop(string reason)
+        {
+            int topic = -1;
+            if (reason.StartsWith("Not started")) topic = HelpTopics.NoStart;
+            else if (runner.Loop < 1 || runner.Loop > 2) return;
+            else if (reason.StartsWith("Stopped: Roblox")) topic = HelpTopics.StopsAlone;
+            else if (reason != "Stopped.") return;
+            ShowHelp(topic, 1, reason);
+        }
+
+        // mode 0: opened with the button, 1: by the app after an early stop, 2: at the very first start
+        internal HelpForm ShowHelp(int topic, int mode, string reason)
+        {
+            if (helpForm != null) helpForm.Close();
+            uint layout = CurrentLayout();
+            bool us = Native.LayoutIsUS(layout);
+            string head, detail;
+            if (mode == 2)
+            {
+                head = "Before your first run";
+                detail = "A few things to check once. You find this window again under \"Not working?\" at the top.";
+            }
+            else if (mode == 1 && reason != null && reason.StartsWith("Not started"))
+            {
+                head = "The macro did not start";
+                detail = reason;
+            }
+            else if (mode == 1)
+            {
+                head = "Is the macro working?";
+                detail = lastRunInfo + "\r\nIf something went wrong, pick it on the left. If it works, just close this window.";
+            }
+            else
+            {
+                head = "What goes wrong?";
+                detail = "Pick the problem on the left.\r\nLast run: " + lastRunInfo;
+            }
+            string warn = us ? null : "Your keyboard layout is " + Native.LayoutName(layout) + ", not English (US). With another layout the cards, " +
+                "Next Stage and Retry are often not selected. Switch it with Win + Space.";
+            HelpForm f = new HelpForm(this, HelpTopics.Build(prof.Get("hotkey"), Native.LayoutName(layout), us), head, detail, warn, topic,
+                mode == 1, Pref("ask_on_stop", true), ApplyFix, BuildInfo);
+            f.AskChanged = delegate(bool v) { SetPref("ask_on_stop", v); };
+            f.FormClosed += delegate { if (helpForm == f) helpForm = null; };
+            helpForm = f;
+            f.TopMost = TopMost;
+            f.Show(this);
+            return f;
+        }
+
+        void Bump(string key, double by)
+        {
+            NumericUpDown n;
+            double max = nums.TryGetValue(key, out n) ? (double)n.Maximum : 600;
+            prof.SetD(key, Math.Min(max, prof.GetD(key) + by));
+        }
+
+        // The one-click fixes of the "Not working?" window. Returns the text shown under the button.
+        string ApplyFix(string id)
+        {
+            if (runner.Running) return "Stop the macro first.";
+            string msg;
+            switch (id)
+            {
+                case "room3+5":
+                    for (int s = 1; s <= 3; s++) Bump("fight_s" + s + "_r3", 5);
+                    msg = "Room 3 now waits " + prof.Get("fight_s1_r3") + " / " + prof.Get("fight_s2_r3") + " / " + prof.Get("fight_s3_r3") + " seconds (stage 1 / 2 / 3).";
+                    break;
+                case "boss+5":
+                    Bump("fight_boss", 5);
+                    msg = "The boss fight now waits " + prof.Get("fight_boss") + " seconds.";
+                    break;
+                case "extra+5":
+                    Bump("extra_fight", 5);
+                    msg = "Every fight now gets " + prof.Get("extra_fight") + " extra seconds.";
+                    break;
+                case "menu+0.5":
+                    Bump("menu_delay", 0.5);
+                    msg = "The pause between menu key presses is now " + prof.Get("menu_delay") + " seconds.";
+                    break;
+                case "load+2":
+                    Bump("load_stage", 2); Bump("load_boss", 2); Bump("load_retry", 2);
+                    msg = "Loading times are now " + prof.Get("load_stage") + " / " + prof.Get("load_boss") + " / " + prof.Get("load_retry") + " seconds (next stage / boss / after Retry).";
+                    break;
+                case "smallchest":
+                    prof.Set("chest", "small");
+                    msg = "The macro now opens the small chest only.";
+                    break;
+                default:
+                    return "";
+            }
+            Changed();
+            LoadSettingsUi();
+            RefreshSections();
+            SaveState();
+            AddLog("Changed from the \"Not working?\" window: " + msg);
+            return "Done. " + msg;
+        }
+
+        // A few lines for the "Copy info for Discord" button.
+        string BuildInfo()
+        {
+            StringBuilder sb = new StringBuilder();
+            Version v = Assembly.GetExecutingAssembly().GetName().Version;
+            sb.AppendLine("ACX Raid Macro " + v.Major + "." + v.Minor + " for Windows");
+            sb.AppendLine("Keyboard layout: " + Native.LayoutName(CurrentLayout()));
+            sb.AppendLine("Last run: " + lastRunInfo);
+            sb.AppendLine("Chest: " + (prof.Get("chest") == "small" ? "small only" : "big and small") +
+                ", menu key: " + Native.KeyName(prof.GetI("nav_key")) + ", chest key: " + Native.KeyName(prof.GetI("interact_key")) +
+                ", hotkey: " + prof.Get("hotkey"));
+            List<string> diff = new List<string>();
+            Profile def = new Profile();
+            foreach (string[] d in Profile.Defaults)
+            {
+                string k = d[0];
+                if (k == "settings_ver" || k == "nav_key" || k == "interact_key" || k == "hotkey" || k == "chest") continue;
+                if (prof.Get(k) != def.Get(k)) diff.Add(k + "=" + prof.Get(k));
+            }
+            sb.AppendLine("Changed settings: " + (diff.Count == 0 ? "none" : string.Join(", ", diff.ToArray())));
+            sb.AppendLine("Steps: " + (prof.StepsHash() == Profile.BuiltIn().StepsHash() ? "built-in" : "edited"));
+            return sb.ToString();
         }
 
         void UpdateStatus()

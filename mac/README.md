@@ -27,13 +27,16 @@ After you download a newer version, remove the app from that list with the **-**
 ## Use
 
 1. Turn on **Auto Sprint** in the game's settings. The walking in the macro is timed for sprinting.
-2. Start the raid and wait until you can move in Stage 1.
-3. Press **F8**. On a MacBook hold **fn** as well (fn + F8). The macro starts right away.
-4. Press it again to stop.
+2. Turn on **Auto Attack** in the game. Do this once every time you join the game (new session).
+3. Start the raid and wait until you can move in Stage 1.
+4. Press **F8**. On a MacBook hold **fn** as well (fn + F8). The macro starts right away.
+5. Press it again to stop.
 
 Roblox has to stay the active app. If you switch to another app, the macro stops and lets go of all keys.
 
 ## If something does not work
+
+Click **Not working?** at the top of the app. It lists the common problems, says what to check for each one, and has buttons that change the setting for you. The same window opens by itself when you stop the macro during the first two raids.
 
 | Problem | What to change |
 | --- | --- |
@@ -59,4 +62,5 @@ GitHub builds it automatically on its own Mac machines, see `.github/workflows/m
 | `Sources/Input.swift` | Sending keys and clicks, finding the game window, the hotkey |
 | `Sources/Runner.swift` | Plays the steps |
 | `Sources/AppUI.swift` | The window |
+| `Sources/HelpWindow.swift` | The "Not working?" window |
 | `Sources/main.swift` | Start-up and the built-in checks |

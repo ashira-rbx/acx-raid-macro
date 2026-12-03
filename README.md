@@ -19,7 +19,7 @@ Older versions are on the [Releases](../../releases) page.
 
 - The full source code is in this repository. You can read it, and you can build the app yourself (see below). The Mac app is built by GitHub's own machines straight from this code.
 - VirusTotal report for the Windows app, version 1.3: [open the report](https://www.virustotal.com/gui/file/30a1ee413ce8db42a9bba71c3d08071af938118db7d31b737d9e0e9bbb50ec1b). Two of 69 engines flagged it with a generic machine-learning guess (the same two as for versions [1.2](https://www.virustotal.com/gui/file/f29f4a46aaee17dc5062084c3af5a528f1fba2e94a275c60203d81b9d020b961) and [1.1](https://www.virustotal.com/gui/file/94a438304745657410d7c4cb1632929ff21f29ab8d9f9ddba189277c7f4694fb)); the rest found nothing. That is common for new, unsigned macro tools, because sending key presses is what a macro does.
-- VirusTotal report for the Mac app, version 1.3: [open the report](https://www.virustotal.com/gui/file/766110ad391dd07707729194c2207596ff9153676df28f48e536270bee4ea11d). None of 65 engines flagged it.
+- VirusTotal report for the Mac app, version 1.3: [open the report](https://www.virustotal.com/gui/file/766110ad391dd07707729194c2207596ff9153676df28f48e536270bee4ea11d). None of 65 engines flagged it. The files of version 1.4 have not been scanned yet.
 - The app does not connect to the internet. It only sends key presses and clicks to the game window.
 
 ### About the Windows warning
@@ -31,11 +31,24 @@ On a Mac the first start is blocked for the same reason. The [Mac install steps]
 ## How to use
 
 1. Turn on **Auto Sprint** in the game's settings. The walking in the macro is timed for sprinting.
-2. Start the raid and wait until you can move in Stage 1.
-3. Press **F8** (on a MacBook: fn + F8). The macro starts right away.
-4. Press **F8** again to stop.
+2. Turn on **Auto Attack** in the game. Do this once every time you join the game (new session).
+3. Start the raid and wait until you can move in Stage 1.
+4. Press **F8** (on a MacBook: fn + F8). The macro starts right away.
+5. Press **F8** again to stop.
 
 Roblox has to stay the active window. If you switch to another window, the macro stops and lets go of all keys.
+
+## If something does not work
+
+Click **Not working?** at the top of the app. It lists the common problems (cards not picked, Next Stage or Retry not pressed, walking the wrong way and more), says what to check for each one, and has buttons that change the setting for you. The same window opens by itself when you stop the macro during the first two raids, and it shows a checklist the first time you start the app.
+
+Before the first run, check these:
+
+- **Auto Sprint** is on in the game's settings.
+- **Auto Attack** is on in the game. It has to be turned on once every time you join the game.
+- **UI Navigation Toggle** is on in the Roblox settings (Esc > Settings).
+- The keyboard layout is **English (US)** while the macro runs. The app warns you when it is not.
+- You start the macro when you can move in Stage 1, without moving or turning the camera first.
 
 ## Settings
 
@@ -61,6 +74,7 @@ The Mac app is in the `mac` folder, see [mac/README.md](mac/README.md).
 | --- | --- |
 | `src/Core.cs` | Keys, steps, profiles, sending input, the macro runner, TinyTask import |
 | `src/MainForm.cs` | The window |
+| `src/HelpForm.cs` | The "Not working?" window |
 | `src/DefaultProfile.cs` | The built-in macro steps |
 | `src/logo.ico`, `src/logo.png` | Icon and logo |
 

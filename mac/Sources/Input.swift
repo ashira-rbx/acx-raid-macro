@@ -88,6 +88,11 @@ enum Input {
         return id.replacingOccurrences(of: "com.apple.keylayout.", with: "")
     }
 
+    // The layouts on which the keys sit where the macro expects them.
+    static func layoutIsUS(_ id: String) -> Bool {
+        return ["US", "ABC", "USExtended", "USInternational-PC", "unknown"].contains(id)
+    }
+
     // macOS only lets an app press keys in other apps after the user allowed it under
     // System Settings > Privacy & Security > Accessibility.
     static func trusted(prompt: Bool) -> Bool {

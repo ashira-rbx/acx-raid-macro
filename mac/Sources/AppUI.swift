@@ -14,7 +14,7 @@ enum AppMode {
 
 final class MacroApp: NSObject, NSApplicationDelegate, NSWindowDelegate, NSTextFieldDelegate {
     static let appTitle = "ACX Raid Macro"
-    static let versionText = "version 1.3 for Mac"
+    static let versionText = "version 1.4 for Mac"
 
     var mode = AppMode.normal
 
@@ -48,6 +48,11 @@ final class MacroApp: NSObject, NSApplicationDelegate, NSWindowDelegate, NSTextF
     var startupNote = ""
     var wasRunning = false
     var timer: Timer?
+
+    // the "Not working?" window
+    var helpWindow: HelpWindow?
+    var lastRunWasTest = false
+    var lastRunInfo = "no run yet."
     var keyMonitor: Any?
 
     // input test
@@ -98,6 +103,10 @@ final class MacroApp: NSObject, NSApplicationDelegate, NSWindowDelegate, NSTextF
             } else {
                 lastMessage = "First allow this app under System Settings > Privacy & Security > Accessibility. Then quit the app and open it again."
                 addLog("This app is not allowed to press keys yet. Open System Settings > Privacy & Security > Accessibility and switch on ACX Raid Macro, then quit the app and open it again.")
+            }
+            if !pref("intro_seen", false) {
+                UserDefaults.standard.set(true, forKey: "intro_seen")
+                showHelp(topic: HelpTopics.checklist, mode: 2, reason: nil)
             }
         }
     }
@@ -221,8 +230,9 @@ final class MacroApp: NSObject, NSApplicationDelegate, NSWindowDelegate, NSTextF
         window.center()
 
         // top bar
-        profileLabel = addLabel(root, "", 16, 16, 440)
+        profileLabel = addLabel(root, "", 16, 16, 318)
         profileLabel.lineBreakMode = .byTruncatingMiddle
+        addButton(root, "Not working?", 338, 10, 128, #selector(helpClicked))
         addButton(root, "Open…", 466, 10, 84, #selector(openProfile))
         addButton(root, "Save", 550, 10, 70, #selector(saveProfile))
         addButton(root, "Save as…", 620, 10, 96, #selector(saveProfileAs))
@@ -381,13 +391,15 @@ final class MacroApp: NSObject, NSApplicationDelegate, NSWindowDelegate, NSTextF
         "\n" +
         "HOW TO USE\n" +
         "1. Turn on Auto Sprint in the game's settings. The walking in the macro is timed for sprinting.\n" +
-        "2. Start the raid in Anime Champions X and wait until you can move in Stage 1.\n" +
-        "3. Press the hotkey (F8 unless you changed it; on a MacBook hold fn as well). The macro starts right away.\n" +
+        "2. Turn on Auto Attack in the game. Do this once every time you join the game (new session).\n" +
+        "3. Start the raid in Anime Champions X and wait until you can move in Stage 1.\n" +
+        "4. Press the hotkey (F8 unless you changed it; on a MacBook hold fn as well). The macro starts right away.\n" +
         "    Or click Start here: the app switches to Roblox and starts after the countdown.\n" +
-        "4. Press the hotkey again to stop. Without a stop the macro repeats the raid forever.\n" +
+        "5. Press the hotkey again to stop. Without a stop the macro repeats the raid forever.\n" +
         "Roblox has to stay the active app. If you switch away, the macro stops and lets go of all keys.\n" +
         "\n" +
         "WHAT TO CHANGE WHEN SOMETHING GOES WRONG\n" +
+        "The button \"Not working?\" at the top lists the common problems, what to check and one-click fixes.\n" +
         "- It walks on before the enemies are dead: Settings > Fight time. Raise one room, or use \"Extra seconds\" for all of them.\n" +
         "- The card, Next Stage or Retry is not selected: raise \"Pause between menu key presses\".\n" +
         "- Some keys do nothing in the game (for example it only walks forward): Settings > Keys > How keys are sent > Straight to Roblox.\n" +
@@ -761,6 +773,8 @@ final class MacroApp: NSObject, NSApplicationDelegate, NSWindowDelegate, NSTextF
             }
             return
         }
+        helpWindow?.close()
+        lastRunWasTest = section >= 0
         saveState()
         addLog(section >= 0 ? "Testing section \(section + 1)." : "Macro started.")
         addLog(MacroApp.versionText + ", macOS " + ProcessInfo.processInfo.operatingSystemVersionString + ", keyboard layout " + Input.keyboardLayout() + ".")
@@ -776,6 +790,7 @@ final class MacroApp: NSObject, NSApplicationDelegate, NSWindowDelegate, NSTextF
             addLog(reason)
             lastMessage = reason
             if case .inputTest = mode { finishInputTest(reason) }
+            if case .normal = mode { runEnded(reason, runner.snapshot()) }
         }
         if st.running != wasRunning {
             wasRunning = st.running
@@ -793,6 +808,187 @@ final class MacroApp: NSObject, NSApplicationDelegate, NSWindowDelegate, NSTextF
             text = lastMessage
         }
         if statusLabel.stringValue != text { statusLabel.stringValue = text }
+    }
+
+    // ------------------------------------------------------------------ the "Not working?" window
+
+    func pref(_ key: String, _ def: Bool) -> Bool {
+        if UserDefaults.standard.object(forKey: key) == nil { return def }
+        return UserDefaults.standard.bool(forKey: key)
+    }
+
+    @objc func helpClicked() {
+        showHelp(topic: -1, mode: 0, reason: nil)
+    }
+
+    // A run that ends during the first two raids usually means that something went wrong:
+    // a missed Retry, for example, only shows after the first raid.
+    func runEnded(_ reason: String, _ st: RunStatus) {
+        if st.loop == 0 {
+            lastRunInfo = reason
+        } else {
+            let place = "run \(st.loop), \(st.section), step \(st.stepIndex) of \(st.stepCount) (\(st.stepText)), after " +
+                Runner.formatClock(st.elapsed) + "."
+            lastRunInfo = reason == "Stopped." ? "Stopped by you in " + place : reason + " It was in " + place
+        }
+        if lastRunWasTest || !pref("ask_on_stop", true) { return }
+        var topic = -1
+        if reason.hasPrefix("Not started") {
+            topic = HelpTopics.noStart
+        } else if st.loop < 1 || st.loop > 2 {
+            return
+        } else if reason.hasPrefix("Stopped: Roblox") {
+            topic = HelpTopics.stopsAlone
+        } else if reason != "Stopped." {
+            return
+        }
+        showHelp(topic: topic, mode: 1, reason: reason)
+    }
+
+    // mode 0: opened with the button, 1: by the app after an early stop, 2: at the very first start
+    func showHelp(topic: Int, mode: Int, reason: String?, layoutOverride: String? = nil) {
+        helpWindow?.close()
+        let layout = layoutOverride ?? Input.keyboardLayout()
+        let us = Input.layoutIsUS(layout)
+        let layoutName = us ? "English (US)" : layout
+        var head = "What goes wrong?"
+        var detail = "Pick the problem on the left.\nLast run: " + lastRunInfo
+        if mode == 2 {
+            head = "Before your first run"
+            detail = "A few things to check once. You find this window again under \"Not working?\" at the top."
+        } else if mode == 1, let r = reason, r.hasPrefix("Not started") {
+            head = "The macro did not start"
+            detail = r
+        } else if mode == 1 {
+            head = "Is the macro working?"
+            detail = lastRunInfo + "\nIf something went wrong, pick it on the left. If it works, just close this window."
+        }
+        let warn: String? = us ? nil : "Your keyboard layout is " + layoutName + ", not English (US). With another layout the cards, " +
+            "Next Stage and Retry are often not selected. Switch it with the input menu in the menu bar."
+        let h = HelpWindow(topics: HelpTopics.build(hotkey: profile.get("hotkey"), layout: layoutName, layoutIsUS: us),
+                           headline: head, detail: detail, warning: warn, topic: topic, passive: mode == 1,
+                           askOnStop: pref("ask_on_stop", true))
+        h.applyFix = { [weak self] id in
+            guard let me = self else { return "" }
+            return me.applyFix(id)
+        }
+        h.buildInfo = { [weak self] in
+            guard let me = self else { return "" }
+            return me.buildInfo()
+        }
+        h.askChanged = { on in UserDefaults.standard.set(on, forKey: "ask_on_stop") }
+        helpWindow = h
+        h.show(over: window, passive: mode == 1)
+    }
+
+    func bump(_ key: String, _ by: Double) {
+        profile.setD(key, min(3600, profile.getD(key) + by))
+    }
+
+    func shown(_ key: String) -> String {
+        return fmtNum(profile.getD(key), 3)
+    }
+
+    // The one-click fixes of the "Not working?" window. Returns the text shown under the button.
+    func applyFix(_ id: String) -> String {
+        if runner.isRunning { return "Stop the macro first." }
+        readFields()
+        var msg = ""
+        switch id {
+        case "room3+5":
+            for s in 1...3 { bump("fight_s\(s)_r3", 5) }
+            msg = "Room 3 now waits " + shown("fight_s1_r3") + " / " + shown("fight_s2_r3") + " / " + shown("fight_s3_r3") + " seconds (stage 1 / 2 / 3)."
+        case "boss+5":
+            bump("fight_boss", 5)
+            msg = "The boss fight now waits " + shown("fight_boss") + " seconds."
+        case "extra+5":
+            bump("extra_fight", 5)
+            msg = "Every fight now gets " + shown("extra_fight") + " extra seconds."
+        case "menu+0.5":
+            bump("menu_delay", 0.5)
+            msg = "The pause between menu key presses is now " + shown("menu_delay") + " seconds."
+        case "load+2":
+            bump("load_stage", 2)
+            bump("load_boss", 2)
+            bump("load_retry", 2)
+            msg = "Loading times are now " + shown("load_stage") + " / " + shown("load_boss") + " / " + shown("load_retry") + " seconds (next stage / boss / after Retry)."
+        case "smallchest":
+            profile.set("chest", "small")
+            msg = "The macro now opens the small chest only."
+        case "direct":
+            profile.set("mac_key_mode", "1")
+            msg = "Keys are now sent straight to Roblox."
+        default:
+            return ""
+        }
+        refreshFields()
+        refreshSummary()
+        let small = profile.get("chest") == "small"
+        chestBig.state = small ? .off : .on
+        chestSmall.state = small ? .on : .off
+        keyModePopup.selectItem(at: profile.getI("mac_key_mode") == 1 ? 1 : 0)
+        if !isSpecialMode { saveState() }
+        addLog("Changed from the \"Not working?\" window: " + msg)
+        return "Done. " + msg
+    }
+
+    // A few lines for the "Copy info for Discord" button.
+    func buildInfo() -> String {
+        var lines: [String] = []
+        lines.append(MacroApp.appTitle + " " + MacroApp.versionText + ", macOS " + ProcessInfo.processInfo.operatingSystemVersionString)
+        lines.append("Keyboard layout: " + Input.keyboardLayout())
+        lines.append("Last run: " + lastRunInfo)
+        let chestText: String = profile.get("chest") == "small" ? "small only" : "big and small"
+        let modeText: String = profile.getI("mac_key_mode") == 1 ? "straight to Roblox" : "normal"
+        let navText: String = KeyTable.display(code: profile.getI("mac_nav_key"))
+        let interactText: String = KeyTable.display(code: profile.getI("mac_interact_key"))
+        var keys: String = "Chest: " + chestText
+        keys += ", menu key: " + navText
+        keys += ", chest key: " + interactText
+        keys += ", hotkey: " + profile.get("hotkey")
+        keys += ", keys sent: " + modeText
+        lines.append(keys)
+        let skip = ["settings_ver", "nav_key", "interact_key", "mac_nav_key", "mac_interact_key", "mac_key_mode", "hotkey", "chest", "topmost"]
+        let def = Profile()
+        var diff: [String] = []
+        for d in Profile.defaults where !skip.contains(d.0) {
+            if profile.get(d.0) != def.get(d.0) { diff.append(d.0 + "=" + profile.get(d.0)) }
+        }
+        lines.append("Changed settings: " + (diff.isEmpty ? "none" : diff.joined(separator: ", ")))
+        lines.append("Steps: " + (profile.stepsHash() == Profile.builtIn().stepsHash() ? "built-in" : "edited"))
+        return lines.joined(separator: "\n") + "\n"
+    }
+
+    func writePicture(of v: NSView, to path: String) {
+        guard let rep = v.bitmapImageRepForCachingDisplay(in: v.bounds) else { return }
+        v.cacheDisplay(in: v.bounds, to: rep)
+        if let data = rep.representation(using: .png, properties: [:]) {
+            try? data.write(to: URL(fileURLWithPath: path))
+        }
+    }
+
+    // Pictures of the "Not working?" window for the build check.
+    func renderHelpSnapshots(_ dir: String) {
+        lastRunInfo = "Stopped by you in run 1, Stage 2, step 31 of 52 (Press: Menu key), after 0:02:14."
+        let cases: [(String, Int, Int, String)] = [
+            ("help_first", HelpTopics.checklist, 2, "US"),
+            ("help_stop", -1, 1, "US"),
+            ("help_cards_layout", HelpTopics.cards, 1, "Russian"),
+            ("help_nextretry", HelpTopics.nextRetry, 0, "US"),
+            ("help_walking", HelpTopics.walking, 0, "US"),
+            ("help_nostart", HelpTopics.noStart, 0, "US"),
+        ]
+        for c in cases {
+            showHelp(topic: c.1, mode: c.2, reason: "Stopped.", layoutOverride: c.3)
+            guard let h = helpWindow, let hv = h.win.contentView else { continue }
+            if c.0 == "help_nextretry" { h.pressFix(0) }
+            hv.layoutSubtreeIfNeeded()
+            h.win.displayIfNeeded()
+            RunLoop.current.run(until: Date().addingTimeInterval(0.3))
+            writePicture(of: hv, to: (dir as NSString).appendingPathComponent(c.0 + ".png"))
+        }
+        helpWindow?.close()
+        print("help window pictures written; info for Discord:\n" + buildInfo())
     }
 
     // ------------------------------------------------------------------ build checks
@@ -816,6 +1012,12 @@ final class MacroApp: NSObject, NSApplicationDelegate, NSWindowDelegate, NSTextF
         }
         let cs = tabs.contentRect.size
         print("snapshots written; tab content size \(Int(cs.width)) x \(Int(cs.height))")
+        renderHelpSnapshots(dir)
+        tabs.selectTabViewItem(at: 0)
+        v.layoutSubtreeIfNeeded()
+        window.displayIfNeeded()
+        RunLoop.current.run(until: Date().addingTimeInterval(0.3))
+        writePicture(of: v, to: (dir as NSString).appendingPathComponent("tab0_after_fix.png"))
     }
 
     static let inputTestSteps =

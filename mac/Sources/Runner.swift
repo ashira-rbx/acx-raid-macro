@@ -184,6 +184,7 @@ final class Runner {
         releaseAll()
         if let a = activity { ProcessInfo.processInfo.endActivity(a); activity = nil }
         lock.lock()
+        if clockRunning { status.elapsed = Runner.now() - startTime }   // kept for "where did it stop"
         clockRunning = false
         status.state = ""
         status.running = false
