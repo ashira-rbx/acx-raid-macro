@@ -48,7 +48,9 @@ hold W 1156
 wait fight_s1_r3
 press NAV ; Pick the card (menu navigation on)
 wait menu_delay
-press Right
+press Right ; The game's update log button
+wait menu_delay
+press Right ; The card
 wait menu_delay
 press Enter
 wait card_wait
@@ -110,7 +112,9 @@ hold W 1078
 wait fight_s2_r3
 press NAV ; Pick the card (menu navigation on)
 wait menu_delay
-press Right
+press Right ; The game's update log button
+wait menu_delay
+press Right ; The card
 wait menu_delay
 press Enter
 wait card_wait
@@ -164,7 +168,9 @@ hold W 1125
 wait fight_s3_r3
 press NAV ; Pick the card (menu navigation on)
 wait menu_delay
-press Right
+press Right ; The game's update log button
+wait menu_delay
+press Right ; The card
 wait menu_delay
 press Enter
 wait card_wait

@@ -225,26 +225,35 @@ struct Profile {
         ("countdown", "5"),
         ("focus_guard", "1"),
         ("topmost", "1"),
-        ("settings_ver", settingsVer),   // which defaults the file was saved with, see upgradeOldDefaults
+        ("settings_ver", settingsVer),   // which built-in macro the file was saved with, see savedSettingsVer
     ]
 
-    // Files saved before version 1.3 have no settings_ver line.
-    static let settingsVer = "2"
+    // Which built-in macro a file was saved with: no line = before 1.3, 2 = 1.3 and 1.4,
+    // 3 = 1.5 (the game got an update log button: one more Right when picking the card).
+    static let settingsVer = "3"
+    static let settingsVerNumber = 3
 
-    static func isOldSettingsText(_ text: String) -> Bool {
-        return !text.lowercased().contains("settings_ver=")
+    // The settings_ver of a saved file, 0 when it has none.
+    static func savedSettingsVer(_ textIn: String) -> Int {
+        let text = textIn.replacingOccurrences(of: "\r", with: "")
+        for raw in text.components(separatedBy: "\n") {
+            let line = raw.trimmingCharacters(in: .whitespaces).lowercased()
+            if line.hasPrefix("[section]") { break }
+            if line.hasPrefix("settings_ver=") {
+                let value = String(line.dropFirst("settings_ver=".count)).trimmingCharacters(in: .whitespaces)
+                return Int(value) ?? 0
+            }
+        }
+        return 0
     }
 
-    // Version 1.3 raised two defaults: every third room from 10 to 20 seconds and the boss fight from 20 to 30.
-    // For settings saved by an older version: a value that is still at the old default gets the new one.
-    mutating func upgradeOldDefaults() -> Bool {
-        var changed = false
-        for stage in 1...3 {
-            let k = "fight_s\(stage)_r3"
-            if getD(k) == 10 { s[k] = "20"; changed = true }
+    // What a person chose for their own computer. Kept when an old save is replaced by the built-in macro.
+    static let personalKeys = ["nav_key", "interact_key", "hotkey", "chest", "mac_nav_key", "mac_interact_key", "mac_key_mode"]
+
+    mutating func keepPersonal(from old: Profile) {
+        for k in Profile.personalKeys {
+            if let v = old.s[k] { s[k] = v }
         }
-        if getD("fight_boss") == 20 { s["fight_boss"] = "30"; changed = true }
-        return changed
     }
 
     static let timeVars = ["fight_s1_r1", "fight_s1_r2", "fight_s1_r3", "fight_s2_r1", "fight_s2_r2", "fight_s2_r3",
@@ -447,7 +456,7 @@ struct Profile {
     }
 
     // Fingerprints of the built-in steps of earlier versions (1.0 and 1.1), the same values as in the Windows app.
-    static let oldBuiltInSteps = ["14593edbdae53050", "ef23fdc1b5823dda"]
+    static let oldBuiltInSteps = ["14593edbdae53050", "ef23fdc1b5823dda", "29db7a705c9064b2"]
 
     // Fingerprint of the sections (names, conditions and steps), without the on/off ticks.
     func stepsHash() -> String {

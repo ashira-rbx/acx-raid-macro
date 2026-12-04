@@ -28,28 +28,42 @@ func selfTest() -> Int32 {
     flag("five sections", p.sections.count == 5)
     if p.sections.count != 5 { return 1 }
 
-    // The same numbers as the Windows app (version 1.3) with the default settings.
-    check("Stage 1", p.sectionMs(p.sections[0]), 96221)
-    check("Stage 2", p.sectionMs(p.sections[1]), 98189)
-    check("Stage 3", p.sectionMs(p.sections[2]), 97924)
+    // The same numbers as the Windows app (version 1.5) with the default settings.
+    check("Stage 1", p.sectionMs(p.sections[0]), 98361)
+    check("Stage 2", p.sectionMs(p.sections[1]), 100329)
+    check("Stage 3", p.sectionMs(p.sections[2]), 100064)
     check("Boss + big and small chest", p.sectionMs(p.sections[3]), 79713)
     check("Boss + small chest", p.sectionMs(p.sections[4]), 80033)
-    check("One run, big chest", p.loopMs(), 372047)
+    check("One run, big chest", p.loopMs(), 378467)
     var small = p
     small.set("chest", "small")
-    check("One run, small chest", small.loopMs(), 372367)
-    flag("the steps are exactly the Windows steps (unchanged since 1.2)", p.stepsHash() == "29db7a705c9064b2")
+    check("One run, small chest", small.loopMs(), 378787)
+    flag("the steps are exactly the Windows steps of 1.5", p.stepsHash() == "b3777978f4e39094")
 
-    // Settings saved by an older version: values still at the old defaults get the new ones, others are kept.
-    let oldText = "ACX-RAID-MACRO 1\n[settings]\nfight_s1_r3=10\nfight_s2_r3=12.5\nfight_s3_r3=10\nfight_s1_r1=10\nfight_boss=20\n\n[section] Test\nwait 100\n"
-    if var old = try? Profile.parse(oldText) {
-        let changed = Profile.isOldSettingsText(oldText) && old.upgradeOldDefaults()
-        flag("old saved settings get the new third-room defaults", changed && old.get("fight_s1_r3") == "20" &&
-             old.get("fight_s2_r3") == "12.5" && old.get("fight_s3_r3") == "20" && old.get("fight_s1_r1") == "10")
-        flag("old saved settings get the new boss default", old.get("fight_boss") == "30")
-        flag("settings saved by this version are left alone", !Profile.isOldSettingsText(old.serialize()))
+    // The steps of 1.2 to 1.4 had one Right less when picking the card. A file that still has them gets the new steps.
+    let before15 = defaultProfileText.replacingOccurrences(
+        of: "press Right ; The game's update log button\nwait menu_delay\npress Right ; The card\n", with: "press Right\n")
+    if var old = try? Profile.parse(before15) {
+        flag("the steps of 1.4 are recognised", old.stepsHash() == "29db7a705c9064b2")
+        flag("untouched steps of 1.4 are replaced with the new steps", old.upgradeUntouchedSteps() && old.stepsHash() == p.stepsHash())
     } else {
-        flag("old saved settings open", false)
+        flag("the steps of 1.4 open", false)
+    }
+
+    // A save from before 1.5 is replaced by the built-in macro. Only the keys, the hotkey and the chest choice are kept.
+    let oldSave = "ACX-RAID-MACRO 1\r\n[settings]\r\nhotkey=F6\r\nchest=small\r\nmac_nav_key=50\r\nfight_s1_r3=45\r\nmenu_delay=0.3\r\nsettings_ver=2\r\n\r\n[section] Test\r\nwait 100\r\n"
+    flag("a save from 1.4 counts as old", Profile.savedSettingsVer(oldSave) == 2)
+    flag("a save without a version counts as old", Profile.savedSettingsVer("ACX-RAID-MACRO 1\n[settings]\nfight_boss=20\n\n[section] Test\nwait 100\n") == 0)
+    flag("a save from this version is current", Profile.savedSettingsVer(p.serialize()) == Profile.settingsVerNumber)
+    if let old = try? Profile.parse(oldSave) {
+        var fresh = Profile.builtIn()
+        fresh.keepPersonal(from: old)
+        flag("an old save gets the new steps and the default times",
+             fresh.stepsHash() == p.stepsHash() && fresh.get("fight_s1_r3") == "20" && fresh.get("menu_delay") == "2")
+        flag("keys, hotkey and chest choice are kept",
+             fresh.get("hotkey") == "F6" && fresh.get("chest") == "small" && fresh.get("mac_nav_key") == "50")
+    } else {
+        flag("an old save opens", false)
     }
 
     let text = p.serialize()

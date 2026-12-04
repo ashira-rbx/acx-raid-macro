@@ -52,14 +52,20 @@ Before the first run, check these:
 
 ### Start again with a clean macro
 
-The app remembers your settings and steps, also after you download a new version. So if the macro still fails after an update, or you changed something and cannot get it back, load a clean copy of the macro:
+The app remembers your settings and steps. If you changed something and cannot get it back, load a clean copy of the macro:
 
 1. Download **[raid15.acxmacro](https://github.com/ashira-rbx/acx-raid-macro/releases/latest/download/raid15.acxmacro)**.
 2. In the app click **Open** at the top and pick the file.
 
-The file is the macro exactly as it comes with version 1.4: the same steps and the same times (third rooms 20 seconds, boss fight 30 seconds, big chest). It works in the Windows app and in the Mac app. Loading it replaces all your own changes to settings and steps. On Windows that includes the menu navigation key, which goes back to `\`.
+The file is the macro exactly as it comes with version 1.5: the same steps and the same times (third rooms 20 seconds, boss fight 30 seconds, big chest). It works in the Windows app and in the Mac app. Loading it replaces all your own changes to settings and steps. On Windows that includes the menu navigation key, which goes back to `\`.
 
 **Reset to default** at the top right of the app does the same without a download. The file is also in the [macros](macros) folder.
+
+### After a game update
+
+When the game changes its menus, the macro needs a new version. Version 1.5 is for the game update that added the update log button (the small version number at the top left): picking a card now needs one more key press.
+
+The first time you open 1.5 it replaces the steps and times you had saved with the new macro, so an old save cannot keep the old steps alive. Your keys, your hotkey and your chest choice are kept. The log at the bottom of the app says where it put a copy of your old save.
 
 ## Settings
 

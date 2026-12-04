@@ -349,29 +349,38 @@ namespace AcxRaidMacro
             new string[] { "countdown", "5" },
             new string[] { "focus_guard", "1" },
             new string[] { "topmost", "1" },
-            new string[] { "settings_ver", SettingsVer },   // which defaults the file was saved with, see UpgradeOldDefaults
+            new string[] { "settings_ver", SettingsVer },   // which built-in macro the file was saved with, see SavedSettingsVer
         };
 
-        // Files saved before version 1.3 have no settings_ver line.
-        public const string SettingsVer = "2";
+        // Which built-in macro a file was saved with: no line = before 1.3, 2 = 1.3 and 1.4,
+        // 3 = 1.5 (the game got an update log button: one more Right when picking the card).
+        public const string SettingsVer = "3";
+        public static readonly int SettingsVerNumber = int.Parse(SettingsVer);
 
-        public static bool IsOldSettingsText(string text)
+        // The settings_ver of a saved file, 0 when it has none.
+        public static int SavedSettingsVer(string text)
         {
-            return text.IndexOf("settings_ver=", StringComparison.OrdinalIgnoreCase) < 0;
+            foreach (string raw in text.Split('\n'))
+            {
+                string line = raw.Trim();
+                if (line.StartsWith("[section]", StringComparison.OrdinalIgnoreCase)) break;
+                if (line.StartsWith("settings_ver=", StringComparison.OrdinalIgnoreCase))
+                {
+                    int v;
+                    return int.TryParse(line.Substring("settings_ver=".Length).Trim(), out v) ? v : 0;
+                }
+            }
+            return 0;
         }
 
-        // Version 1.3 raised two defaults: every third room from 10 to 20 seconds and the boss fight from 20 to 30.
-        // For settings saved by an older version: a value that is still at the old default gets the new one.
-        public bool UpgradeOldDefaults()
+        // What a person chose for their own computer. Kept when an old save is replaced by the built-in macro.
+        public static readonly string[] PersonalKeys = new string[] {
+            "nav_key", "interact_key", "hotkey", "chest", "mac_nav_key", "mac_interact_key", "mac_key_mode" };
+
+        public void KeepPersonal(Profile old)
         {
-            bool changed = false;
-            for (int stage = 1; stage <= 3; stage++)
-            {
-                string k = "fight_s" + stage + "_r3";
-                if (GetD(k) == 10) { S[k] = "20"; changed = true; }
-            }
-            if (GetD("fight_boss") == 20) { S["fight_boss"] = "30"; changed = true; }
-            return changed;
+            foreach (string k in PersonalKeys)
+                if (old.S.ContainsKey(k)) S[k] = old.S[k];
         }
 
         public static readonly string[] TimeVars = new string[] {
@@ -609,7 +618,7 @@ namespace AcxRaidMacro
         }
 
         // Fingerprints of the built-in steps of earlier versions (1.0 and 1.1).
-        static readonly string[] OldBuiltInSteps = new string[] { "14593edbdae53050", "ef23fdc1b5823dda" };
+        static readonly string[] OldBuiltInSteps = new string[] { "14593edbdae53050", "ef23fdc1b5823dda", "29db7a705c9064b2" };
 
         // Fingerprint of the sections (names, conditions and steps), without the on/off ticks.
         public string StepsHash()

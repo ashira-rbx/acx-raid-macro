@@ -13,8 +13,8 @@ using System.Windows.Forms;
 [assembly: AssemblyDescription("Raid macro for Anime Champions X, made by Ashira RBX")]
 [assembly: AssemblyCompany("Ashira RBX")]
 [assembly: AssemblyCopyright("Made by Ashira RBX")]
-[assembly: AssemblyVersion("1.4.0.0")]
-[assembly: AssemblyFileVersion("1.4.0.0")]
+[assembly: AssemblyVersion("1.5.0.0")]
+[assembly: AssemblyFileVersion("1.5.0.0")]
 
 namespace AcxRaidMacro
 {
@@ -110,6 +110,7 @@ namespace AcxRaidMacro
         const int HotkeyId = 0xACE;
 
         internal static bool NoSavedState = false;   // tests: ignore and do not write the saved settings
+        internal static string StateDir = null;      // tests: another folder for the saved settings
         internal static uint TestLayout = 0;         // tests: pretend the game uses this keyboard layout
 
         Profile prof;
@@ -617,7 +618,8 @@ namespace AcxRaidMacro
 
         static string StatePath()
         {
-            return Path.Combine(Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "AcxRaidMacro"), "last.acxmacro");
+            string dir = StateDir != null ? StateDir : Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "AcxRaidMacro");
+            return Path.Combine(dir, "last.acxmacro");
         }
 
         static string SideDefaultPath()
@@ -638,24 +640,46 @@ namespace AcxRaidMacro
         void LoadStartupProfile()
         {
             Profile p = null;
-            bool raised = false;
+            bool replaced = false;
+            string backup = null;
             try
             {
                 if (!NoSavedState && File.Exists(StatePath()))
                 {
                     string text = File.ReadAllText(StatePath());
-                    p = Profile.Parse(text);
-                    if (Profile.IsOldSettingsText(text)) raised = p.UpgradeOldDefaults();
+                    if (Profile.SavedSettingsVer(text) < Profile.SettingsVerNumber)
+                    {
+                        // Saved by a version before 1.5. The game changed since then, so the old steps no longer
+                        // pick a card, and old times were a common reason for failed runs: start from the new
+                        // built-in macro. Only what belongs to this computer is kept, and the old file is kept as a copy.
+                        replaced = true;
+                        try
+                        {
+                            string copy = Path.Combine(Path.GetDirectoryName(StatePath()), "before-1.5.acxmacro");
+                            File.Copy(StatePath(), copy, true);
+                            backup = copy;
+                        }
+                        catch { }
+                        p = DefaultProfileOrSide();
+                        try { p.KeepPersonal(Profile.Parse(text)); } catch { }
+                    }
+                    else p = Profile.Parse(text);
                 }
             }
             catch (Exception e) { AddLog("Saved settings could not be read: " + e.Message); }
             if (p == null) p = DefaultProfileOrSide();
             foreach (Section s in p.Sections)
                 if (s.Name == "Boss + big chest" && s.When == "chest:big") s.Name = "Boss + big and small chest";
-            bool upgraded = p.UpgradeUntouchedSteps();
+            bool upgraded = !replaced && p.UpgradeUntouchedSteps();
             SetProfile(p, null, false);
+            if (replaced)
+            {
+                SaveState();
+                AddLog("Version 1.5: the game got a new button, so your saved steps and times were replaced with the new macro.");
+                AddLog("Your keys, your hotkey and your chest choice were kept.");
+                if (backup != null) AddLog("A copy of your old save: " + backup);
+            }
             if (upgraded) AddLog("The macro steps were updated to the new version. Your settings were kept.");
-            if (raised) AddLog("New defaults: third rooms that were still at 10 seconds are now 20, and a boss fight that was still at 20 seconds is now 30. You can change them back in the settings.");
             AddLog("Ready. Start the raid, then press " + prof.Get("hotkey") + ".");
         }
 
@@ -691,14 +715,27 @@ namespace AcxRaidMacro
                 if (d.ShowDialog(this) != DialogResult.OK) return;
                 try
                 {
-                    SetProfile(Profile.Parse(File.ReadAllText(d.FileName)), d.FileName, false);
-                    AddLog("Opened " + Path.GetFileName(d.FileName) + ".");
+                    OpenProfileFile(d.FileName);
                 }
                 catch (Exception e)
                 {
                     MessageBox.Show(this, "This profile could not be opened.\r\n\r\n" + e.Message, Text, MessageBoxButtons.OK, MessageBoxIcon.Warning);
                 }
             }
+        }
+
+        internal void OpenProfileFile(string path)
+        {
+            string text = File.ReadAllText(path);
+            Profile p = Profile.Parse(text);
+            bool oldFile = Profile.SavedSettingsVer(text) < Profile.SettingsVerNumber;
+            bool upgraded = p.UpgradeUntouchedSteps();
+            SetProfile(p, path, false);
+            AddLog("Opened " + Path.GetFileName(path) + ".");
+            if (upgraded)
+                AddLog("The file had the built-in steps of an older version. They were replaced with the new steps. The settings in the file were kept.");
+            else if (oldFile)
+                AddLog("This file is from before version 1.5. If the game's Updates window opens when a card should be picked, click Reset to default.");
         }
 
         void SaveProfile(bool saveAs)

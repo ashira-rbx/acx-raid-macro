@@ -14,7 +14,7 @@ enum AppMode {
 
 final class MacroApp: NSObject, NSApplicationDelegate, NSWindowDelegate, NSTextFieldDelegate {
     static let appTitle = "ACX Raid Macro"
-    static let versionText = "version 1.4 for Mac"
+    static let versionText = "version 1.5 for Mac"
 
     var mode = AppMode.normal
 
@@ -607,12 +607,24 @@ final class MacroApp: NSObject, NSApplicationDelegate, NSWindowDelegate, NSTextF
     func loadStartupProfile() {
         let path = MacroApp.statePath()
         guard let text = try? String(contentsOfFile: path, encoding: .utf8) else { return }
+        if Profile.savedSettingsVer(text) < Profile.settingsVerNumber {
+            // Saved by a version before 1.5. The game changed since then, so the old steps no longer pick a card,
+            // and old times were a common reason for failed runs: start from the new built-in macro.
+            // Only what belongs to this computer is kept, and the old file is kept as a copy.
+            let dir = (path as NSString).deletingLastPathComponent
+            let copy = (dir as NSString).appendingPathComponent("before-1.5.acxmacro")
+            let copied = (try? text.write(toFile: copy, atomically: true, encoding: .utf8)) != nil
+            var fresh = Profile.builtIn()
+            if let old = try? Profile.parse(text) { fresh.keepPersonal(from: old) }
+            profile = fresh
+            saveState()
+            startupNote = "Version 1.5: the game got a new button, so your saved steps and times were replaced with the new macro.\n" +
+                "Your keys, your hotkey and your chest choice were kept."
+            if copied { startupNote += "\nA copy of your old save: " + copy }
+            return
+        }
         guard var p = try? Profile.parse(text), !p.sections.isEmpty else { return }
         if p.upgradeUntouchedSteps() { startupNote = "The macro steps were updated to the new version. Your settings were kept." }
-        if Profile.isOldSettingsText(text) && p.upgradeOldDefaults() {
-            if !startupNote.isEmpty { startupNote += "\n" }
-            startupNote += "New defaults: third rooms that were still at 10 seconds are now 20, and a boss fight that was still at 20 seconds is now 30. You can change them back in the settings."
-        }
         profile = p
     }
 
@@ -639,12 +651,19 @@ final class MacroApp: NSObject, NSApplicationDelegate, NSWindowDelegate, NSTextF
         guard let url = panel.url else { return }
         do {
             let text = try String(contentsOf: url, encoding: .utf8)
-            let p = try Profile.parse(text)
+            var p = try Profile.parse(text)
             if p.sections.isEmpty { throw ProfileError(message: "This file has no macro steps in it.") }
+            let oldFile = Profile.savedSettingsVer(text) < Profile.settingsVerNumber
+            let upgraded = p.upgradeUntouchedSteps()
             profile = p
             profilePath = url.path
             refreshAll()
             addLog("Opened " + url.lastPathComponent + ".")
+            if upgraded {
+                addLog("The file had the built-in steps of an older version. They were replaced with the new steps. The settings in the file were kept.")
+            } else if oldFile {
+                addLog("This file is from before version 1.5. If the game's Updates window opens when a card should be picked, click Reset to default.")
+            }
         } catch let e as ProfileError {
             showAlert("This file could not be opened", e.message)
         } catch {
