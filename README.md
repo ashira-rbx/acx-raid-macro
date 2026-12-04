@@ -50,6 +50,17 @@ Before the first run, check these:
 - The keyboard layout is **English (US)** while the macro runs. The app warns you when it is not.
 - You start the macro when you can move in Stage 1, without moving or turning the camera first.
 
+### Start again with a clean macro
+
+The app remembers your settings and steps, also after you download a new version. So if the macro still fails after an update, or you changed something and cannot get it back, load a clean copy of the macro:
+
+1. Download **[raid15.acxmacro](https://github.com/ashira-rbx/acx-raid-macro/releases/latest/download/raid15.acxmacro)**.
+2. In the app click **Open** at the top and pick the file.
+
+The file is the macro exactly as it comes with version 1.4: the same steps and the same times (third rooms 20 seconds, boss fight 30 seconds, big chest). It works in the Windows app and in the Mac app. Loading it replaces all your own changes to settings and steps. On Windows that includes the menu navigation key, which goes back to `\`.
+
+**Reset to default** at the top right of the app does the same without a download. The file is also in the [macros](macros) folder.
+
 ## Settings
 
 | Problem | What to change |
