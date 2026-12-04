@@ -28,7 +28,7 @@ loops=0
 countdown=5
 focus_guard=1
 topmost=1
-settings_ver=3
+settings_ver=4
 
 [section] Stage 1
 when=always
@@ -85,7 +85,9 @@ press NAV ; Press Next Stage
 wait menu_delay
 press NAV
 wait menu_delay
-press Right
+press Right ; The game's update log button
+wait menu_delay
+press Right ; Next Stage
 wait menu_delay
 press Enter
 wait 100
@@ -149,7 +151,9 @@ press NAV ; Press Next Stage
 wait menu_delay
 press NAV
 wait menu_delay
-press Right
+press Right ; The game's update log button
+wait menu_delay
+press Right ; Next Stage
 wait menu_delay
 press Enter
 wait 100
@@ -205,7 +209,9 @@ press NAV ; Press Next Stage
 wait menu_delay
 press NAV
 wait menu_delay
-press Right
+press Right ; The game's update log button
+wait menu_delay
+press Right ; Next Stage
 wait menu_delay
 press Enter
 wait 100

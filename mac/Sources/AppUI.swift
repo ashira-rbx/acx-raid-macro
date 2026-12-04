@@ -14,7 +14,7 @@ enum AppMode {
 
 final class MacroApp: NSObject, NSApplicationDelegate, NSWindowDelegate, NSTextFieldDelegate {
     static let appTitle = "ACX Raid Macro"
-    static let versionText = "version 1.5 for Mac"
+    static let versionText = "version 1.6 for Mac"
 
     var mode = AppMode.normal
 
@@ -608,17 +608,17 @@ final class MacroApp: NSObject, NSApplicationDelegate, NSWindowDelegate, NSTextF
         let path = MacroApp.statePath()
         guard let text = try? String(contentsOfFile: path, encoding: .utf8) else { return }
         if Profile.savedSettingsVer(text) < Profile.settingsVerNumber {
-            // Saved by a version before 1.5. The game changed since then, so the old steps no longer pick a card,
+            // Saved by a version before 1.6. The game changed since then, so the old steps no longer pick a card or press Next Stage,
             // and old times were a common reason for failed runs: start from the new built-in macro.
             // Only what belongs to this computer is kept, and the old file is kept as a copy.
             let dir = (path as NSString).deletingLastPathComponent
-            let copy = (dir as NSString).appendingPathComponent("before-1.5.acxmacro")
+            let copy = (dir as NSString).appendingPathComponent("before-1.6.acxmacro")
             let copied = (try? text.write(toFile: copy, atomically: true, encoding: .utf8)) != nil
             var fresh = Profile.builtIn()
             if let old = try? Profile.parse(text) { fresh.keepPersonal(from: old) }
             profile = fresh
             saveState()
-            startupNote = "Version 1.5: the game got a new button, so your saved steps and times were replaced with the new macro.\n" +
+            startupNote = "Version 1.6: the game got a new button, so your saved steps and times were replaced with the new macro.\n" +
                 "Your keys, your hotkey and your chest choice were kept."
             if copied { startupNote += "\nA copy of your old save: " + copy }
             return
@@ -662,7 +662,7 @@ final class MacroApp: NSObject, NSApplicationDelegate, NSWindowDelegate, NSTextF
             if upgraded {
                 addLog("The file had the built-in steps of an older version. They were replaced with the new steps. The settings in the file were kept.")
             } else if oldFile {
-                addLog("This file is from before version 1.5. If the game's Updates window opens when a card should be picked, click Reset to default.")
+                addLog("This file is from before version 1.6. If the game's Updates window opens during the raid, click Reset to default.")
             }
         } catch let e as ProfileError {
             showAlert("This file could not be opened", e.message)

@@ -229,9 +229,10 @@ struct Profile {
     ]
 
     // Which built-in macro a file was saved with: no line = before 1.3, 2 = 1.3 and 1.4,
-    // 3 = 1.5 (the game got an update log button: one more Right when picking the card).
-    static let settingsVer = "3"
-    static let settingsVerNumber = 3
+    // 3 = 1.5 (the game got an update log button: one more Right when picking the card),
+    // 4 = 1.6 (one more Right before Next Stage as well).
+    static let settingsVer = "4"
+    static let settingsVerNumber = 4
 
     // The settings_ver of a saved file, 0 when it has none.
     static func savedSettingsVer(_ textIn: String) -> Int {
@@ -456,7 +457,7 @@ struct Profile {
     }
 
     // Fingerprints of the built-in steps of earlier versions (1.0 and 1.1), the same values as in the Windows app.
-    static let oldBuiltInSteps = ["14593edbdae53050", "ef23fdc1b5823dda", "29db7a705c9064b2"]
+    static let oldBuiltInSteps = ["14593edbdae53050", "ef23fdc1b5823dda", "29db7a705c9064b2", "b3777978f4e39094"]
 
     // Fingerprint of the sections (names, conditions and steps), without the on/off ticks.
     func stepsHash() -> String {

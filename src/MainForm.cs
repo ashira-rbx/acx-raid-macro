@@ -13,8 +13,8 @@ using System.Windows.Forms;
 [assembly: AssemblyDescription("Raid macro for Anime Champions X, made by Ashira RBX")]
 [assembly: AssemblyCompany("Ashira RBX")]
 [assembly: AssemblyCopyright("Made by Ashira RBX")]
-[assembly: AssemblyVersion("1.5.0.0")]
-[assembly: AssemblyFileVersion("1.5.0.0")]
+[assembly: AssemblyVersion("1.6.0.0")]
+[assembly: AssemblyFileVersion("1.6.0.0")]
 
 namespace AcxRaidMacro
 {
@@ -649,13 +649,13 @@ namespace AcxRaidMacro
                     string text = File.ReadAllText(StatePath());
                     if (Profile.SavedSettingsVer(text) < Profile.SettingsVerNumber)
                     {
-                        // Saved by a version before 1.5. The game changed since then, so the old steps no longer
-                        // pick a card, and old times were a common reason for failed runs: start from the new
+                        // Saved by a version before 1.6. The game changed since then, so the old steps no longer
+                        // pick a card or press Next Stage, and old times were a common reason for failed runs: start from the new
                         // built-in macro. Only what belongs to this computer is kept, and the old file is kept as a copy.
                         replaced = true;
                         try
                         {
-                            string copy = Path.Combine(Path.GetDirectoryName(StatePath()), "before-1.5.acxmacro");
+                            string copy = Path.Combine(Path.GetDirectoryName(StatePath()), "before-1.6.acxmacro");
                             File.Copy(StatePath(), copy, true);
                             backup = copy;
                         }
@@ -675,7 +675,7 @@ namespace AcxRaidMacro
             if (replaced)
             {
                 SaveState();
-                AddLog("Version 1.5: the game got a new button, so your saved steps and times were replaced with the new macro.");
+                AddLog("Version 1.6: the game got a new button, so your saved steps and times were replaced with the new macro.");
                 AddLog("Your keys, your hotkey and your chest choice were kept.");
                 if (backup != null) AddLog("A copy of your old save: " + backup);
             }
@@ -735,7 +735,7 @@ namespace AcxRaidMacro
             if (upgraded)
                 AddLog("The file had the built-in steps of an older version. They were replaced with the new steps. The settings in the file were kept.");
             else if (oldFile)
-                AddLog("This file is from before version 1.5. If the game's Updates window opens when a card should be picked, click Reset to default.");
+                AddLog("This file is from before version 1.6. If the game's Updates window opens during the raid, click Reset to default.");
         }
 
         void SaveProfile(bool saveAs)

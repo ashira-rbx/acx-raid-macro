@@ -57,15 +57,15 @@ The app remembers your settings and steps. If you changed something and cannot g
 1. Download **[raid15.acxmacro](https://github.com/ashira-rbx/acx-raid-macro/releases/latest/download/raid15.acxmacro)**.
 2. In the app click **Open** at the top and pick the file.
 
-The file is the macro exactly as it comes with version 1.5: the same steps and the same times (third rooms 20 seconds, boss fight 30 seconds, big chest). It works in the Windows app and in the Mac app. Loading it replaces all your own changes to settings and steps. On Windows that includes the menu navigation key, which goes back to `\`.
+The file is the macro exactly as it comes with version 1.6: the same steps and the same times (third rooms 20 seconds, boss fight 30 seconds, big chest). It works in the Windows app and in the Mac app. Loading it replaces all your own changes to settings and steps. On Windows that includes the menu navigation key, which goes back to `\`.
 
 **Reset to default** at the top right of the app does the same without a download. The file is also in the [macros](macros) folder.
 
 ### After a game update
 
-When the game changes its menus, the macro needs a new version. Version 1.5 is for the game update that added the update log button (the small version number at the top left): picking a card now needs one more key press.
+When the game changes its menus, the macro needs a new version. Version 1.6 is for the game update that added the update log button (the small version number at the top left): picking a card and pressing Next Stage now need one more key press each.
 
-The first time you open 1.5 it replaces the steps and times you had saved with the new macro, so an old save cannot keep the old steps alive. Your keys, your hotkey and your chest choice are kept. The log at the bottom of the app says where it put a copy of your old save.
+The first time you open 1.6 it replaces the steps and times you had saved with the new macro, so an old save cannot keep the old steps alive. Your keys, your hotkey and your chest choice are kept. The log at the bottom of the app says where it put a copy of your old save.
 
 ## Settings
 

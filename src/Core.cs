@@ -353,8 +353,9 @@ namespace AcxRaidMacro
         };
 
         // Which built-in macro a file was saved with: no line = before 1.3, 2 = 1.3 and 1.4,
-        // 3 = 1.5 (the game got an update log button: one more Right when picking the card).
-        public const string SettingsVer = "3";
+        // 3 = 1.5 (the game got an update log button: one more Right when picking the card),
+        // 4 = 1.6 (one more Right before Next Stage as well).
+        public const string SettingsVer = "4";
         public static readonly int SettingsVerNumber = int.Parse(SettingsVer);
 
         // The settings_ver of a saved file, 0 when it has none.
@@ -618,7 +619,7 @@ namespace AcxRaidMacro
         }
 
         // Fingerprints of the built-in steps of earlier versions (1.0 and 1.1).
-        static readonly string[] OldBuiltInSteps = new string[] { "14593edbdae53050", "ef23fdc1b5823dda", "29db7a705c9064b2" };
+        static readonly string[] OldBuiltInSteps = new string[] { "14593edbdae53050", "ef23fdc1b5823dda", "29db7a705c9064b2", "b3777978f4e39094" };
 
         // Fingerprint of the sections (names, conditions and steps), without the on/off ticks.
         public string StepsHash()

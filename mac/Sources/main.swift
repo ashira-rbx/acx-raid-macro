@@ -28,31 +28,41 @@ func selfTest() -> Int32 {
     flag("five sections", p.sections.count == 5)
     if p.sections.count != 5 { return 1 }
 
-    // The same numbers as the Windows app (version 1.5) with the default settings.
-    check("Stage 1", p.sectionMs(p.sections[0]), 98361)
-    check("Stage 2", p.sectionMs(p.sections[1]), 100329)
-    check("Stage 3", p.sectionMs(p.sections[2]), 100064)
+    // The same numbers as the Windows app (version 1.6) with the default settings.
+    check("Stage 1", p.sectionMs(p.sections[0]), 100501)
+    check("Stage 2", p.sectionMs(p.sections[1]), 102469)
+    check("Stage 3", p.sectionMs(p.sections[2]), 102204)
     check("Boss + big and small chest", p.sectionMs(p.sections[3]), 79713)
     check("Boss + small chest", p.sectionMs(p.sections[4]), 80033)
-    check("One run, big chest", p.loopMs(), 378467)
+    check("One run, big chest", p.loopMs(), 384887)
     var small = p
     small.set("chest", "small")
-    check("One run, small chest", small.loopMs(), 378787)
-    flag("the steps are exactly the Windows steps of 1.5", p.stepsHash() == "b3777978f4e39094")
+    check("One run, small chest", small.loopMs(), 385207)
+    flag("the steps are exactly the Windows steps of 1.6", p.stepsHash() == "cbed0af4d41cbd8a")
 
-    // The steps of 1.2 to 1.4 had one Right less when picking the card. A file that still has them gets the new steps.
-    let before15 = defaultProfileText.replacingOccurrences(
+    // 1.5 had one Right less before Next Stage, 1.2 to 1.4 also one Right less when picking the card.
+    // A file that still has those built-in steps gets the new steps.
+    let steps15 = defaultProfileText.replacingOccurrences(
+        of: "press Right ; The game's update log button\nwait menu_delay\npress Right ; Next Stage\n", with: "press Right\n")
+    let steps14 = steps15.replacingOccurrences(
         of: "press Right ; The game's update log button\nwait menu_delay\npress Right ; The card\n", with: "press Right\n")
-    if var old = try? Profile.parse(before15) {
+    if var old = try? Profile.parse(steps15) {
+        flag("the steps of 1.5 are recognised", old.stepsHash() == "b3777978f4e39094")
+        flag("untouched steps of 1.5 are replaced with the new steps", old.upgradeUntouchedSteps() && old.stepsHash() == p.stepsHash())
+    } else {
+        flag("the steps of 1.5 open", false)
+    }
+    if var old = try? Profile.parse(steps14) {
         flag("the steps of 1.4 are recognised", old.stepsHash() == "29db7a705c9064b2")
         flag("untouched steps of 1.4 are replaced with the new steps", old.upgradeUntouchedSteps() && old.stepsHash() == p.stepsHash())
     } else {
         flag("the steps of 1.4 open", false)
     }
 
-    // A save from before 1.5 is replaced by the built-in macro. Only the keys, the hotkey and the chest choice are kept.
+    // A save from before 1.6 is replaced by the built-in macro. Only the keys, the hotkey and the chest choice are kept.
     let oldSave = "ACX-RAID-MACRO 1\r\n[settings]\r\nhotkey=F6\r\nchest=small\r\nmac_nav_key=50\r\nfight_s1_r3=45\r\nmenu_delay=0.3\r\nsettings_ver=2\r\n\r\n[section] Test\r\nwait 100\r\n"
     flag("a save from 1.4 counts as old", Profile.savedSettingsVer(oldSave) == 2)
+    flag("a save from 1.5 counts as old", Profile.savedSettingsVer("ACX-RAID-MACRO 1\n[settings]\nsettings_ver=3\n\n[section] Test\nwait 100\n") == 3 && Profile.settingsVerNumber > 3)
     flag("a save without a version counts as old", Profile.savedSettingsVer("ACX-RAID-MACRO 1\n[settings]\nfight_boss=20\n\n[section] Test\nwait 100\n") == 0)
     flag("a save from this version is current", Profile.savedSettingsVer(p.serialize()) == Profile.settingsVerNumber)
     if let old = try? Profile.parse(oldSave) {

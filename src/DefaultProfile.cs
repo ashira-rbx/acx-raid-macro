@@ -58,7 +58,9 @@ press NAV ; Press Next Stage
 wait menu_delay
 press NAV
 wait menu_delay
-press Right
+press Right ; The game's update log button
+wait menu_delay
+press Right ; Next Stage
 wait menu_delay
 press Enter
 wait 100
@@ -122,7 +124,9 @@ press NAV ; Press Next Stage
 wait menu_delay
 press NAV
 wait menu_delay
-press Right
+press Right ; The game's update log button
+wait menu_delay
+press Right ; Next Stage
 wait menu_delay
 press Enter
 wait 100
@@ -178,7 +182,9 @@ press NAV ; Press Next Stage
 wait menu_delay
 press NAV
 wait menu_delay
-press Right
+press Right ; The game's update log button
+wait menu_delay
+press Right ; Next Stage
 wait menu_delay
 press Enter
 wait 100
