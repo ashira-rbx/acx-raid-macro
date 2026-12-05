@@ -90,6 +90,46 @@ func selfTest() -> Int32 {
     } else {
         flag("a file from the Windows app opens", false)
     }
+    // Fire Clan: the same numbers as the Windows app (version 1.7) with its default times.
+    let fire = Profile.builtIn("fire")
+    flag("Fire Clan: five sections", fire.sections.count == 5)
+    if fire.sections.count == 5 {
+        check("Fire Clan: Stage 1", fire.sectionMs(fire.sections[0]), 75875)
+        check("Fire Clan: Stage 2", fire.sectionMs(fire.sections[1]), 75172)
+        check("Fire Clan: Stage 3", fire.sectionMs(fire.sections[2]), 78437)
+        check("Fire Clan: Boss + big and small chest", fire.sectionMs(fire.sections[3]), 83833)
+        check("Fire Clan: Boss + small chest", fire.sectionMs(fire.sections[4]), 77727)
+    }
+    check("Fire Clan: one run, big chest", fire.loopMs(), 313317)
+    var fireSmall = fire
+    fireSmall.set("chest", "small")
+    check("Fire Clan: one run, small chest", fireSmall.loopMs(), 307211)
+    flag("Fire Clan: the steps are exactly the Windows steps of 1.7", fire.stepsHash() == "60f307112049cd9f")
+    flag("Fire Clan: the same default times as Curse City", fire.get("raid") == "fire" && fire.get("fight_s1_r1") == "10" &&
+         fire.get("fight_s2_r2") == "10" && fire.get("fight_s3_r3") == "20" && fire.get("fight_boss") == "30")
+    flag("Curse City keeps its default times", p.get("raid") == "curse" && Profile.builtIn("curse").get("fight_s1_r3") == "20" &&
+         Profile.builtIn("curse").get("fight_boss") == "30" && Profile.builtIn("nothing").stepsHash() == p.stepsHash())
+    if let again = try? Profile.parse(fire.serialize()) {
+        flag("Fire Clan: saved and opened again", again.get("raid") == "fire" && again.serialize() == fire.serialize())
+    } else {
+        flag("Fire Clan: saved and opened again", false)
+    }
+    flag("a file without a raid line is Curse City",
+         (try? Profile.parse("ACX-RAID-MACRO 1\n[settings]\nfight_boss=20\nsettings_ver=4\n\n[section] T\nwait 100\n"))?.get("raid") == "curse")
+    flag("the raid name in a file is not case sensitive",
+         (try? Profile.parse("ACX-RAID-MACRO 1\n[settings]\nraid=FIRE\n\n[section] T\nwait 100\n"))?.get("raid") == "fire")
+    // Switching the raid: keys and hotkey go along, times and chest choice belong to the raid.
+    var curseSide = Profile.builtIn("curse")
+    curseSide.set("hotkey", "F6")
+    curseSide.set("mac_nav_key", "50")
+    curseSide.set("chest", "small")
+    curseSide.set("fight_boss", "44")
+    var fireSide = Profile.builtIn("fire")
+    fireSide.keepShared(from: curseSide)
+    flag("switching the raid keeps the keys, not the times",
+         fireSide.get("hotkey") == "F6" && fireSide.get("mac_nav_key") == "50" && fireSide.get("chest") == "big" &&
+         fireSide.get("fight_boss") == "30" && fireSide.get("raid") == "fire")
+
     flag("a wrong step is refused", (try? Profile.parse("[section] X\nhold Banana 100\n")) == nil)
     flag("key names", KeyTable.find("w")?.code == 13 && KeyTable.find("Enter")?.code == 36 && KeyTable.find("RIGHT")?.code == 124)
     print("one run takes about " + Profile.formatDuration(p.loopMs()))

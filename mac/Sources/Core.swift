@@ -193,6 +193,33 @@ struct Section {
     var steps: [Step] = []
 }
 
+// ---------------------------------------------------------------------- Raids
+
+struct RaidInfo {
+    let id: String
+    let name: String
+    let steps: String
+    let settings: [(String, String)]   // the default settings of this raid that differ from Profile.defaults
+}
+
+enum Raids {
+    static let all: [RaidInfo] = [
+        RaidInfo(id: "curse", name: "Curse City", steps: defaultProfileText, settings: []),
+        RaidInfo(id: "fire", name: "Fire Clan", steps: fireProfileText, settings: []),   // same default times as Curse City
+    ]
+
+    // An unknown or missing name is the first raid: files from before 1.7 have no raid line and are Curse City.
+    static func index(of id: String) -> Int {
+        let want = id.lowercased()
+        for (i, r) in all.enumerated() where r.id == want { return i }
+        return 0
+    }
+
+    static func find(_ id: String) -> RaidInfo {
+        return all[index(of: id)]
+    }
+}
+
 // ---------------------------------------------------------------------- Profile
 
 struct Profile {
@@ -207,6 +234,7 @@ struct Profile {
         ("mac_interact_key", "14"),   // key code 14: E
         ("mac_key_mode", "0"),        // 0: keys go through macOS like real key presses, 1: straight to the game
         ("hotkey", "F8"),
+        ("raid", "curse"),            // which raid the steps and times are for, see Raids
         ("fight_s1_r1", "10"), ("fight_s1_r2", "10"), ("fight_s1_r3", "20"),
         ("fight_s2_r1", "10"), ("fight_s2_r2", "10"), ("fight_s2_r3", "20"),
         ("fight_s3_r1", "10"), ("fight_s3_r2", "10"), ("fight_s3_r3", "20"),
@@ -253,6 +281,17 @@ struct Profile {
 
     mutating func keepPersonal(from old: Profile) {
         for k in Profile.personalKeys {
+            if let v = old.s[k] { s[k] = v }
+        }
+    }
+
+    // What stays the same when the raid is switched: the keys and how the app runs.
+    // The steps, the times and the chest choice belong to each raid.
+    static let sharedKeys = ["nav_key", "interact_key", "hotkey", "mac_nav_key", "mac_interact_key", "mac_key_mode",
+                             "tap_ms", "loops", "countdown", "focus_guard", "topmost"]
+
+    mutating func keepShared(from old: Profile) {
+        for k in Profile.sharedKeys {
             if let v = old.s[k] { s[k] = v }
         }
     }
@@ -557,15 +596,26 @@ struct Profile {
             }
         }
         p.s["settings_ver"] = settingsVer
+        p.s["raid"] = Raids.find(p.get("raid")).id
         if let err = p.validate() { throw ProfileError(message: err) }
         return p
     }
 
     static func builtIn() -> Profile {
+        return builtIn("curse")
+    }
+
+    // The built-in macro of one raid: its steps and its default times.
+    static func builtIn(_ raid: String) -> Profile {
+        let r = Raids.find(raid)
+        var p: Profile
         do {
-            return try parse(defaultProfileText)
+            p = try parse(r.steps)
         } catch {
-            return Profile()
+            p = Profile()
         }
+        p.s["raid"] = r.id
+        for d in r.settings { p.s[d.0] = d.1 }
+        return p
     }
 }

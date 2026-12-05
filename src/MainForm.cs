@@ -13,8 +13,8 @@ using System.Windows.Forms;
 [assembly: AssemblyDescription("Raid macro for Anime Champions X, made by Ashira RBX")]
 [assembly: AssemblyCompany("Ashira RBX")]
 [assembly: AssemblyCopyright("Made by Ashira RBX")]
-[assembly: AssemblyVersion("1.6.0.0")]
-[assembly: AssemblyFileVersion("1.6.0.0")]
+[assembly: AssemblyVersion("1.7.0.0")]
+[assembly: AssemblyFileVersion("1.7.0.0")]
 
 namespace AcxRaidMacro
 {
@@ -129,6 +129,7 @@ namespace AcxRaidMacro
 
         // top / bottom
         Label lblProfile = new Label();
+        internal ComboBox cmbRaid = new ComboBox();
         Button btnStart = new Button();
         Label lblStatus = new Label();
         internal TabControl tabs = new TabControl();
@@ -261,7 +262,7 @@ namespace AcxRaidMacro
 
         void UpdateTitle()
         {
-            string name = profilePath == null ? "Built-in ACX raid (v6)" : Path.GetFileName(profilePath);
+            string name = profilePath == null ? "Built-in" : Path.GetFileName(profilePath);
             lblProfile.Text = name + (dirty ? "  (changed)" : "");
         }
 
@@ -269,9 +270,18 @@ namespace AcxRaidMacro
 
         void BuildTop()
         {
-            L(this, "Profile:", 12, 15);
+            L(this, "Raid:", 12, 15);
+            cmbRaid.DropDownStyle = ComboBoxStyle.DropDownList;
+            cmbRaid.SetBounds(48, 11, 112, 23);
+            foreach (RaidInfo r in Raids.All) cmbRaid.Items.Add(r.Name);
+            cmbRaid.SelectedIndexChanged += delegate
+            {
+                if (loading || cmbRaid.SelectedIndex < 0) return;
+                SwitchRaid(Raids.All[cmbRaid.SelectedIndex].Id);
+            };
+            Controls.Add(cmbRaid);
             lblProfile.AutoEllipsis = true;
-            lblProfile.SetBounds(62, 15, 266, 18);
+            lblProfile.SetBounds(168, 15, 164, 18);
             lblProfile.Font = new Font(Font, FontStyle.Bold);
             Controls.Add(lblProfile);
             Button help = B(this, "Not working?", 336, 9, 112, 27, delegate { ShowHelp(-1, 0, null); });
@@ -579,10 +589,11 @@ namespace AcxRaidMacro
                 "HOW TO USE\r\n" +
                 "1. Turn on Auto Sprint in the game's settings. The walking in the macro is timed for sprinting.\r\n" +
                 "2. Turn on Auto Attack in the game. Do this once every time you join the game (new session).\r\n" +
-                "3. Start the raid in Anime Champions X and wait until you can move in Stage 1.\r\n" +
-                "4. Press the hotkey (F8 unless you changed it). The macro starts right away.\r\n" +
+                "3. Pick your raid in the Raid list at the top left. Every raid keeps its own times, steps and chest choice.\r\n" +
+                "4. Start the raid in Anime Champions X and wait until you can move in Stage 1.\r\n" +
+                "5. Press the hotkey (F8 unless you changed it). The macro starts right away.\r\n" +
                 "    Or click Start here: the app switches to Roblox and starts after the countdown.\r\n" +
-                "5. Press the hotkey again to stop. Without a stop the macro repeats the raid forever.\r\n" +
+                "6. Press the hotkey again to stop. Without a stop the macro repeats the raid forever.\r\n" +
                 "Roblox has to stay the active window. If you switch away, the macro stops and lets go of all keys.\r\n" +
                 "\r\n" +
                 "WHAT TO CHANGE WHEN SOMETHING GOES WRONG\r\n" +
@@ -627,14 +638,75 @@ namespace AcxRaidMacro
             return Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "default.acxmacro");
         }
 
-        Profile DefaultProfileOrSide()
+        // The saved settings of a raid that is not the one on screen.
+        static string RaidStatePath(string raid)
         {
+            return Path.Combine(Path.GetDirectoryName(StatePath()), "raid-" + raid + ".acxmacro");
+        }
+
+        Profile DefaultProfileOrSide(string raid)
+        {
+            raid = Raids.Find(raid).Id;
             try
             {
-                if (File.Exists(SideDefaultPath())) return Profile.Parse(File.ReadAllText(SideDefaultPath()));
+                if (File.Exists(SideDefaultPath()))
+                {
+                    Profile side = Profile.Parse(File.ReadAllText(SideDefaultPath()));
+                    if (side.Get("raid") == raid) return side;
+                }
             }
             catch (Exception e) { AddLog("default.acxmacro could not be read: " + e.Message); }
-            return Profile.BuiltIn();
+            return Profile.BuiltIn(raid);
+        }
+
+        // Every raid keeps its own steps, times and chest choice: the raid that was on screen is saved in its own file,
+        // and the other raid comes back the way it was left (the first time: its built-in macro).
+        // The keys and the "Running" settings go along.
+        internal void SwitchRaid(string raid)
+        {
+            RaidInfo to = Raids.Find(raid);
+            string from = Raids.Find(prof.Get("raid")).Id;
+            if (to.Id == from) return;
+            if (runner.Running)
+            {
+                LoadSettingsUi();   // puts the list back
+                AddLog("Stop the macro before you switch the raid.");
+                return;
+            }
+            Profile p = null;
+            if (!NoSavedState)
+            {
+                try
+                {
+                    Directory.CreateDirectory(Path.GetDirectoryName(StatePath()));
+                    File.WriteAllText(RaidStatePath(from), prof.Serialize(), Encoding.UTF8);
+                }
+                catch { }
+                try
+                {
+                    if (File.Exists(RaidStatePath(to.Id)))
+                    {
+                        string text = File.ReadAllText(RaidStatePath(to.Id));
+                        if (Profile.SavedSettingsVer(text) >= Profile.SettingsVerNumber)
+                        {
+                            Profile q = Profile.Parse(text);
+                            if (q.Get("raid") == to.Id && q.Sections.Count > 0) p = q;
+                        }
+                    }
+                }
+                catch { p = null; }
+            }
+            bool saved = p != null;
+            if (!saved)
+            {
+                p = DefaultProfileOrSide(to.Id);
+                p.Set("chest", prof.Get("chest"));
+            }
+            p.KeepShared(prof);
+            SetProfile(p, null, false);
+            SaveState();
+            AddLog("Raid: " + to.Name + (saved ? ", with the steps and times you last used for it." : ", with its built-in steps and times.") +
+                " One raid takes about " + Dur(prof.LoopMs()) + ".");
         }
 
         void LoadStartupProfile()
@@ -660,14 +732,14 @@ namespace AcxRaidMacro
                             backup = copy;
                         }
                         catch { }
-                        p = DefaultProfileOrSide();
+                        p = DefaultProfileOrSide("curse");
                         try { p.KeepPersonal(Profile.Parse(text)); } catch { }
                     }
                     else p = Profile.Parse(text);
                 }
             }
             catch (Exception e) { AddLog("Saved settings could not be read: " + e.Message); }
-            if (p == null) p = DefaultProfileOrSide();
+            if (p == null) p = DefaultProfileOrSide("curse");
             foreach (Section s in p.Sections)
                 if (s.Name == "Boss + big chest" && s.When == "chest:big") s.Name = "Boss + big and small chest";
             bool upgraded = !replaced && p.UpgradeUntouchedSteps();
@@ -767,10 +839,11 @@ namespace AcxRaidMacro
 
         void ResetProfile()
         {
-            if (MessageBox.Show(this, "Throw away all changes to settings and steps and go back to the default macro?", Text,
+            RaidInfo raid = Raids.Find(prof.Get("raid"));
+            if (MessageBox.Show(this, "Throw away all changes to settings and steps and go back to the default macro for " + raid.Name + "?", Text,
                 MessageBoxButtons.OKCancel, MessageBoxIcon.Question) != DialogResult.OK) return;
-            SetProfile(DefaultProfileOrSide(), null, false);
-            AddLog("Back to the default macro.");
+            SetProfile(DefaultProfileOrSide(raid.Id), null, false);
+            AddLog("Back to the default macro for " + raid.Name + ".");
         }
 
         // ---------------------------------------------------------------- settings tab
@@ -778,6 +851,7 @@ namespace AcxRaidMacro
         void LoadSettingsUi()
         {
             loading = true;
+            cmbRaid.SelectedIndex = Raids.IndexOf(prof.Get("raid"));
             foreach (KeyValuePair<string, NumericUpDown> kv in nums)
             {
                 decimal v = (decimal)prof.GetD(kv.Key);
@@ -1053,19 +1127,20 @@ namespace AcxRaidMacro
             sb.AppendLine("ACX Raid Macro " + v.Major + "." + v.Minor + " for Windows");
             sb.AppendLine("Keyboard layout: " + Native.LayoutName(CurrentLayout()));
             sb.AppendLine("Last run: " + lastRunInfo);
+            sb.AppendLine("Raid: " + Raids.Find(prof.Get("raid")).Name);
             sb.AppendLine("Chest: " + (prof.Get("chest") == "small" ? "small only" : "big and small") +
                 ", menu key: " + Native.KeyName(prof.GetI("nav_key")) + ", chest key: " + Native.KeyName(prof.GetI("interact_key")) +
                 ", hotkey: " + prof.Get("hotkey"));
             List<string> diff = new List<string>();
-            Profile def = new Profile();
+            Profile def = Profile.BuiltIn(prof.Get("raid"));
             foreach (string[] d in Profile.Defaults)
             {
                 string k = d[0];
-                if (k == "settings_ver" || k == "nav_key" || k == "interact_key" || k == "hotkey" || k == "chest") continue;
+                if (k == "settings_ver" || k == "raid" || k == "nav_key" || k == "interact_key" || k == "hotkey" || k == "chest") continue;
                 if (prof.Get(k) != def.Get(k)) diff.Add(k + "=" + prof.Get(k));
             }
             sb.AppendLine("Changed settings: " + (diff.Count == 0 ? "none" : string.Join(", ", diff.ToArray())));
-            sb.AppendLine("Steps: " + (prof.StepsHash() == Profile.BuiltIn().StepsHash() ? "built-in" : "edited"));
+            sb.AppendLine("Steps: " + (prof.StepsHash() == def.StepsHash() ? "built-in" : "edited"));
             return sb.ToString();
         }
 

@@ -320,6 +320,38 @@ namespace AcxRaidMacro
         }
     }
 
+    // ------------------------------------------------------------------ Raids
+
+    class RaidInfo
+    {
+        public string Id, Name, Steps;
+        public string[][] Settings;   // the default settings of this raid that differ from Profile.Defaults
+    }
+
+    static class Raids
+    {
+        public static readonly RaidInfo[] All = new RaidInfo[] {
+            Make("curse", "Curse City", DefaultProfile.Text, new string[0][]),
+            Make("fire", "Fire Clan", DefaultProfile.Fire, new string[0][]),   // same default times as Curse City
+        };
+
+        static RaidInfo Make(string id, string name, string steps, string[][] settings)
+        {
+            RaidInfo r = new RaidInfo();
+            r.Id = id; r.Name = name; r.Steps = steps; r.Settings = settings;
+            return r;
+        }
+
+        // An unknown or missing name is the first raid: files from before 1.7 have no raid line and are Curse City.
+        public static RaidInfo Find(string id)
+        {
+            foreach (RaidInfo r in All) if (string.Equals(r.Id, id, StringComparison.OrdinalIgnoreCase)) return r;
+            return All[0];
+        }
+
+        public static int IndexOf(string id) { return Array.IndexOf(All, Find(id)); }
+    }
+
     // ------------------------------------------------------------------ Profile
 
     class Profile
@@ -331,6 +363,7 @@ namespace AcxRaidMacro
             new string[] { "nav_key", "43" },        // scan code 0x2B: the \ key (# on UK/EU keyboards)
             new string[] { "interact_key", "18" },   // scan code 0x12: E
             new string[] { "hotkey", "F8" },
+            new string[] { "raid", "curse" },        // which raid the steps and times are for, see Raids
             new string[] { "fight_s1_r1", "10" }, new string[] { "fight_s1_r2", "10" }, new string[] { "fight_s1_r3", "20" },
             new string[] { "fight_s2_r1", "10" }, new string[] { "fight_s2_r2", "10" }, new string[] { "fight_s2_r3", "20" },
             new string[] { "fight_s3_r1", "10" }, new string[] { "fight_s3_r2", "10" }, new string[] { "fight_s3_r3", "20" },
@@ -381,6 +414,18 @@ namespace AcxRaidMacro
         public void KeepPersonal(Profile old)
         {
             foreach (string k in PersonalKeys)
+                if (old.S.ContainsKey(k)) S[k] = old.S[k];
+        }
+
+        // What stays the same when the raid is switched: the keys and how the app runs.
+        // The steps, the times and the chest choice belong to each raid.
+        public static readonly string[] SharedKeys = new string[] {
+            "nav_key", "interact_key", "hotkey", "mac_nav_key", "mac_interact_key", "mac_key_mode",
+            "tap_ms", "loops", "countdown", "focus_guard", "topmost" };
+
+        public void KeepShared(Profile old)
+        {
+            foreach (string k in SharedKeys)
                 if (old.S.ContainsKey(k)) S[k] = old.S[k];
         }
 
@@ -725,6 +770,7 @@ namespace AcxRaidMacro
                 catch (FormatException e) { throw new FormatException("Line " + (i + 1) + ": " + e.Message); }
             }
             p.S["settings_ver"] = SettingsVer;
+            p.S["raid"] = Raids.Find(p.Get("raid")).Id;
             string err = p.Validate();
             if (err != null) throw new FormatException(err);
             return p;
@@ -732,7 +778,17 @@ namespace AcxRaidMacro
 
         public static Profile BuiltIn()
         {
-            return Parse(DefaultProfile.Text);
+            return BuiltIn("curse");
+        }
+
+        // The built-in macro of one raid: its steps and its default times.
+        public static Profile BuiltIn(string raid)
+        {
+            RaidInfo r = Raids.Find(raid);
+            Profile p = Parse(r.Steps);
+            p.S["raid"] = r.Id;
+            foreach (string[] d in r.Settings) p.S[d[0]] = d[1];
+            return p;
         }
     }
 

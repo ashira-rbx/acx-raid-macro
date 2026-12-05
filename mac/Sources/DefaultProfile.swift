@@ -1,6 +1,8 @@
 // The built-in macro steps (same as ACX Raid Macro for Windows).
-// Generated from the TinyTask recordings ACXMacrov6 and ACXNoKeys.
+// Generated from TinyTask recordings: Curse City from ACXMacrov6 and ACXNoKeys,
+// Fire Clan from village2chests and village2smallchest.
 
+// Curse City
 let defaultProfileText = """
 [section] Stage 1
 when=always
@@ -261,4 +263,163 @@ press Enter
 wait load_retry-2000 ; Raid restarts
 press NAV ; Menu navigation off
 wait 1700
+"""
+
+// Fire Clan
+let fireProfileText = """
+[section] Stage 1
+when=always
+enabled=1
+hold W 1735 ; Walk to room 1
+wait fight_s1_r1
+hold W 3703 ; Walk to room 2
+wait fight_s1_r2
+hold W 3937 ; Walk to room 3
+wait fight_s1_r3
+press NAV ; Pick the card (menu navigation on)
+wait menu_delay
+press Right ; The game's update log button
+wait menu_delay
+press Right ; The card
+wait menu_delay
+press Enter
+wait card_wait
+press NAV ; Press Next Stage
+wait menu_delay
+press NAV
+wait menu_delay
+press Right ; The game's update log button
+wait menu_delay
+press Right ; Next Stage
+wait menu_delay
+press Enter
+wait 100
+press NAV ; Menu navigation off
+wait load_stage
+
+[section] Stage 2
+when=always
+enabled=1
+hold W 1172 ; Walk to room 1
+wait fight_s2_r1
+hold W 3937 ; Walk to room 2
+wait fight_s2_r2
+hold W 3563 ; Walk to room 3
+wait fight_s2_r3
+press NAV ; Pick the card (menu navigation on)
+wait menu_delay
+press Right ; The game's update log button
+wait menu_delay
+press Right ; The card
+wait menu_delay
+press Enter
+wait card_wait
+press NAV ; Press Next Stage
+wait menu_delay
+press NAV
+wait menu_delay
+press Right ; The game's update log button
+wait menu_delay
+press Right ; Next Stage
+wait menu_delay
+press Enter
+wait 100
+press NAV ; Menu navigation off
+wait load_stage
+
+[section] Stage 3
+when=always
+enabled=1
+hold W 1328 ; Walk to room 1
+wait fight_s3_r1
+hold W 4094 ; Walk to room 2
+wait fight_s3_r2
+hold W 3515 ; Walk to room 3
+wait fight_s3_r3
+press NAV ; Pick the card (menu navigation on)
+wait menu_delay
+press Right ; The game's update log button
+wait menu_delay
+press Right ; The card
+wait menu_delay
+press Enter
+wait card_wait
+press NAV ; Press Next Stage
+wait menu_delay
+press NAV
+wait menu_delay
+press Right ; The game's update log button
+wait menu_delay
+press Right ; Next Stage
+wait menu_delay
+press Enter
+wait 100
+press NAV ; Menu navigation off
+wait load_boss
+
+[section] Boss + big and small chest
+when=chest:big
+enabled=1
+hold W 1688 ; Walk to the boss
+wait 531
+hold D 2078
+wait 578
+hold W 4828
+wait fight_boss+3500 ; Boss fight
+hold A 219 ; Step over to the chests
+wait 703
+hold W 266
+wait 1047
+press INTERACT e_presses 300 ; Open the big and small chest
+wait 3600
+click 50.4 60.8 clicks 1100 ; Click to continue
+wait 1735
+press NAV ; Menu navigation on
+wait menu_delay
+press Down
+wait menu_delay
+press Left ; Select Retry
+wait menu_delay
+press Enter
+wait menu_delay
+press Up
+wait menu_delay
+press Right ; Select Retry in the pop-up
+wait menu_delay
+press Enter
+wait 100
+press NAV ; Menu navigation off
+wait load_retry ; Raid restarts
+
+[section] Boss + small chest
+when=chest:small
+enabled=1
+hold W 1593 ; Walk to the boss
+wait 516
+hold D 2938
+wait 1187
+hold W 4969
+wait fight_boss+1000 ; Boss fight
+hold D 171 ; Step over to the small chest
+wait 875
+hold W 219
+wait 3250
+press INTERACT ; Open the small chest
+wait 3828
+click 58.9 61.8 1 1100 ; Click to continue
+wait 2781
+press NAV ; Menu navigation on
+wait menu_delay
+press Right ; Select Retry
+wait menu_delay
+press Enter
+wait menu_delay
+press Down
+wait menu_delay
+press Right ; Select Retry in the pop-up
+wait menu_delay
+press Enter
+wait 100
+press NAV ; Menu navigation off
+wait load_retry ; Raid restarts
 """

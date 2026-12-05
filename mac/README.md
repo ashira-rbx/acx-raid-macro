@@ -28,9 +28,10 @@ After you download a newer version, remove the app from that list with the **-**
 
 1. Turn on **Auto Sprint** in the game's settings. The walking in the macro is timed for sprinting.
 2. Turn on **Auto Attack** in the game. Do this once every time you join the game (new session).
-3. Start the raid and wait until you can move in Stage 1.
-4. Press **F8**. On a MacBook hold **fn** as well (fn + F8). The macro starts right away.
-5. Press it again to stop.
+3. Pick your raid in the **Raid** list at the top left of the app: Curse City or Fire Clan.
+4. Start the raid and wait until you can move in Stage 1.
+5. Press **F8**. On a MacBook hold **fn** as well (fn + F8). The macro starts right away.
+6. Press it again to stop.
 
 Roblox has to stay the active app. If you switch to another app, the macro stops and lets go of all keys.
 

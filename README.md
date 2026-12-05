@@ -4,7 +4,7 @@
 
 A raid macro for **Anime Champions X** (Roblox), made by **Ashira RBX**.
 
-It walks through the three raid stages, picks a card, fights the boss, opens the chest and presses Retry, then repeats until you stop it. Every timing and every key press can be changed in the app.
+It walks through the three raid stages, picks a card, fights the boss, opens the chest and presses Retry, then repeats until you stop it. Two raids are built in: **Curse City** and **Fire Clan**. Every timing and every key press can be changed in the app.
 
 ## Download
 
@@ -32,11 +32,14 @@ On a Mac the first start is blocked for the same reason. The [Mac install steps]
 
 1. Turn on **Auto Sprint** in the game's settings. The walking in the macro is timed for sprinting.
 2. Turn on **Auto Attack** in the game. Do this once every time you join the game (new session).
-3. Start the raid and wait until you can move in Stage 1.
-4. Press **F8** (on a MacBook: fn + F8). The macro starts right away.
-5. Press **F8** again to stop.
+3. Pick your raid in the **Raid** list at the top left of the app: Curse City or Fire Clan.
+4. Start the raid and wait until you can move in Stage 1.
+5. Press **F8** (on a MacBook: fn + F8). The macro starts right away.
+6. Press **F8** again to stop.
 
 Roblox has to stay the active window. If you switch to another window, the macro stops and lets go of all keys.
+
+Every raid keeps its own times, steps and chest choice. When you switch to the other raid and back, it is the way you left it. Your keys and your hotkey are the same for both raids.
 
 ## If something does not work
 
@@ -54,18 +57,18 @@ Before the first run, check these:
 
 The app remembers your settings and steps. If you changed something and cannot get it back, load a clean copy of the macro:
 
-1. Download **[raid15.acxmacro](https://github.com/ashira-rbx/acx-raid-macro/releases/latest/download/raid15.acxmacro)**.
-2. In the app click **Open** at the top and pick the file.
+1. Download the file for your raid: **[raid15.acxmacro](https://github.com/ashira-rbx/acx-raid-macro/releases/latest/download/raid15.acxmacro)** for Curse City, **[fireclan.acxmacro](https://github.com/ashira-rbx/acx-raid-macro/releases/latest/download/fireclan.acxmacro)** for Fire Clan.
+2. In the app click **Open** at the top and pick the file. The Raid list switches to the raid of the file.
 
-The file is the macro exactly as it comes with version 1.6: the same steps and the same times (third rooms 20 seconds, boss fight 30 seconds, big chest). It works in the Windows app and in the Mac app. Loading it replaces all your own changes to settings and steps. On Windows that includes the menu navigation key, which goes back to `\`.
+Each file is the macro exactly as it comes with version 1.7: the same steps and the same times (third rooms 20 seconds, boss fight 30 seconds, big chest). They work in the Windows app and in the Mac app. Loading one replaces all your own changes to settings and steps. On Windows that includes the menu navigation key, which goes back to `\`.
 
-**Reset to default** at the top right of the app does the same without a download. The file is also in the [macros](macros) folder.
+**Reset to default** at the top right of the app does the same for the raid that is selected, without a download. The files are also in the [macros](macros) folder.
 
 ### After a game update
 
-When the game changes its menus, the macro needs a new version. Version 1.6 is for the game update that added the update log button (the small version number at the top left): picking a card and pressing Next Stage now need one more key press each.
+When the game changes its menus, the macro needs a new version. Versions 1.6 and newer are for the game update that added the update log button (the small version number at the top left): picking a card and pressing Next Stage now need one more key press each.
 
-The first time you open 1.6 it replaces the steps and times you had saved with the new macro, so an old save cannot keep the old steps alive. Your keys, your hotkey and your chest choice are kept. The log at the bottom of the app says where it put a copy of your old save.
+The first time you open one of them after version 1.5 or older, it replaces the steps and times you had saved with the new macro, so an old save cannot keep the old steps alive. Your keys, your hotkey and your chest choice are kept. The log at the bottom of the app says where it put a copy of your old save.
 
 ## Settings
 

@@ -14,7 +14,7 @@ enum AppMode {
 
 final class MacroApp: NSObject, NSApplicationDelegate, NSWindowDelegate, NSTextFieldDelegate {
     static let appTitle = "ACX Raid Macro"
-    static let versionText = "version 1.6 for Mac"
+    static let versionText = "version 1.7 for Mac"
 
     var mode = AppMode.normal
 
@@ -26,6 +26,7 @@ final class MacroApp: NSObject, NSApplicationDelegate, NSWindowDelegate, NSTextF
     var window: NSWindow!
     var tabs: NSTabView!
     var profileLabel: NSTextField!
+    var raidPopup: NSPopUpButton!
     var startButton: NSButton!
     var statusLabel: NSTextField!
     var summaryLabel: NSTextField!
@@ -230,7 +231,13 @@ final class MacroApp: NSObject, NSApplicationDelegate, NSWindowDelegate, NSTextF
         window.center()
 
         // top bar
-        profileLabel = addLabel(root, "", 16, 16, 318)
+        addLabel(root, "Raid:", 16, 16, 38)
+        raidPopup = NSPopUpButton(frame: NSRect(x: 54, y: 11, width: 130, height: 26), pullsDown: false)
+        for r in Raids.all { raidPopup.addItem(withTitle: r.name) }
+        raidPopup.target = self
+        raidPopup.action = #selector(raidChanged)
+        root.addSubview(raidPopup)
+        profileLabel = addLabel(root, "", 192, 16, 142)
         profileLabel.lineBreakMode = .byTruncatingMiddle
         addButton(root, "Not working?", 338, 10, 128, #selector(helpClicked))
         addButton(root, "Open…", 466, 10, 84, #selector(openProfile))
@@ -392,10 +399,11 @@ final class MacroApp: NSObject, NSApplicationDelegate, NSWindowDelegate, NSTextF
         "HOW TO USE\n" +
         "1. Turn on Auto Sprint in the game's settings. The walking in the macro is timed for sprinting.\n" +
         "2. Turn on Auto Attack in the game. Do this once every time you join the game (new session).\n" +
-        "3. Start the raid in Anime Champions X and wait until you can move in Stage 1.\n" +
-        "4. Press the hotkey (F8 unless you changed it; on a MacBook hold fn as well). The macro starts right away.\n" +
+        "3. Pick your raid in the Raid list at the top left. Every raid keeps its own times, steps and chest choice.\n" +
+        "4. Start the raid in Anime Champions X and wait until you can move in Stage 1.\n" +
+        "5. Press the hotkey (F8 unless you changed it; on a MacBook hold fn as well). The macro starts right away.\n" +
         "    Or click Start here: the app switches to Roblox and starts after the countdown.\n" +
-        "5. Press the hotkey again to stop. Without a stop the macro repeats the raid forever.\n" +
+        "6. Press the hotkey again to stop. Without a stop the macro repeats the raid forever.\n" +
         "Roblox has to stay the active app. If you switch away, the macro stops and lets go of all keys.\n" +
         "\n" +
         "WHAT TO CHANGE WHEN SOMETHING GOES WRONG\n" +
@@ -434,6 +442,7 @@ final class MacroApp: NSObject, NSApplicationDelegate, NSWindowDelegate, NSTextF
     func refreshAll() {
         refreshFields()
         refreshKeys()
+        raidPopup.selectItem(at: Raids.index(of: profile.get("raid")))
         var hk = profile.get("hotkey").uppercased()
         if hotkeyPopup.itemTitles.firstIndex(of: hk) == nil { hk = "F8"; profile.set("hotkey", hk) }
         hotkeyPopup.selectItem(withTitle: hk)
@@ -473,9 +482,9 @@ final class MacroApp: NSObject, NSApplicationDelegate, NSWindowDelegate, NSTextF
 
     func refreshProfileLabel() {
         if let p = profilePath {
-            profileLabel.stringValue = "Profile: " + (p as NSString).lastPathComponent
+            profileLabel.stringValue = (p as NSString).lastPathComponent
         } else {
-            profileLabel.stringValue = "Profile: built-in macro with your settings"
+            profileLabel.stringValue = "Built-in macro"
         }
     }
 
@@ -628,6 +637,56 @@ final class MacroApp: NSObject, NSApplicationDelegate, NSWindowDelegate, NSTextF
         profile = p
     }
 
+    // The saved settings of a raid that is not the one on screen.
+    static func raidStatePath(_ raid: String) -> String {
+        let dir = (statePath() as NSString).deletingLastPathComponent
+        return (dir as NSString).appendingPathComponent("raid-" + raid + ".acxmacro")
+    }
+
+    @objc func raidChanged() {
+        let i = raidPopup.indexOfSelectedItem
+        if i < 0 || i >= Raids.all.count { return }
+        switchRaid(Raids.all[i].id)
+    }
+
+    // Every raid keeps its own steps, times and chest choice: the raid that was on screen is saved in its own file,
+    // and the other raid comes back the way it was left (the first time: its built-in macro).
+    // The keys and the "Running" settings go along.
+    func switchRaid(_ raid: String) {
+        let to = Raids.find(raid)
+        let from = Raids.find(profile.get("raid")).id
+        if to.id == from { return }
+        if runner.isRunning {
+            raidPopup.selectItem(at: Raids.index(of: from))
+            addLog("Stop the macro before you switch the raid.")
+            return
+        }
+        if !commit() {
+            raidPopup.selectItem(at: Raids.index(of: from))
+            return
+        }
+        let dir = (MacroApp.statePath() as NSString).deletingLastPathComponent
+        try? FileManager.default.createDirectory(atPath: dir, withIntermediateDirectories: true, attributes: nil)
+        try? profile.serialize().write(toFile: MacroApp.raidStatePath(from), atomically: true, encoding: .utf8)
+
+        var next = Profile.builtIn(to.id)
+        var saved = false
+        if let text = try? String(contentsOfFile: MacroApp.raidStatePath(to.id), encoding: .utf8),
+           Profile.savedSettingsVer(text) >= Profile.settingsVerNumber,
+           let q = try? Profile.parse(text), q.get("raid") == to.id, !q.sections.isEmpty {
+            next = q
+            saved = true
+        }
+        if !saved { next.set("chest", profile.get("chest")) }
+        next.keepShared(from: profile)
+        profile = next
+        profilePath = nil
+        refreshAll()
+        saveState()
+        let how: String = saved ? ", with the steps and times you last used for it." : ", with its built-in steps and times."
+        addLog("Raid: " + to.name + how + " One raid takes about " + Profile.formatDuration(profile.loopMs()) + ".")
+    }
+
     func saveState() {
         let path = MacroApp.statePath()
         let dir = (path as NSString).deletingLastPathComponent
@@ -703,16 +762,17 @@ final class MacroApp: NSObject, NSApplicationDelegate, NSWindowDelegate, NSTextF
         if runner.isRunning { return }
         let a = NSAlert()
         a.messageText = "Reset everything to the default?"
-        a.informativeText = "All settings and steps go back to the built-in macro. Your key choices are kept."
+        let raid = Raids.find(profile.get("raid"))
+        a.informativeText = "All settings and steps go back to the built-in macro for " + raid.name + ". Your key choices are kept."
         a.addButton(withTitle: "Reset")
         a.addButton(withTitle: "Cancel")
         if a.runModal() != .alertFirstButtonReturn { return }
-        var p = Profile.builtIn()
+        var p = Profile.builtIn(raid.id)
         for k in ["mac_nav_key", "mac_interact_key", "mac_key_mode", "nav_key", "interact_key", "hotkey"] { p.set(k, profile.get(k)) }
         profile = p
         profilePath = nil
         refreshAll()
-        addLog("Reset to the default macro.")
+        addLog("Reset to the default macro for " + raid.name + ".")
     }
 
     func showAlert(_ title: String, _ text: String) {
@@ -957,6 +1017,7 @@ final class MacroApp: NSObject, NSApplicationDelegate, NSWindowDelegate, NSTextF
         lines.append(MacroApp.appTitle + " " + MacroApp.versionText + ", macOS " + ProcessInfo.processInfo.operatingSystemVersionString)
         lines.append("Keyboard layout: " + Input.keyboardLayout())
         lines.append("Last run: " + lastRunInfo)
+        lines.append("Raid: " + Raids.find(profile.get("raid")).name)
         let chestText: String = profile.get("chest") == "small" ? "small only" : "big and small"
         let modeText: String = profile.getI("mac_key_mode") == 1 ? "straight to Roblox" : "normal"
         let navText: String = KeyTable.display(code: profile.getI("mac_nav_key"))
@@ -967,14 +1028,14 @@ final class MacroApp: NSObject, NSApplicationDelegate, NSWindowDelegate, NSTextF
         keys += ", hotkey: " + profile.get("hotkey")
         keys += ", keys sent: " + modeText
         lines.append(keys)
-        let skip = ["settings_ver", "nav_key", "interact_key", "mac_nav_key", "mac_interact_key", "mac_key_mode", "hotkey", "chest", "topmost"]
-        let def = Profile()
+        let skip = ["settings_ver", "raid", "nav_key", "interact_key", "mac_nav_key", "mac_interact_key", "mac_key_mode", "hotkey", "chest", "topmost"]
+        let def = Profile.builtIn(profile.get("raid"))
         var diff: [String] = []
         for d in Profile.defaults where !skip.contains(d.0) {
             if profile.get(d.0) != def.get(d.0) { diff.append(d.0 + "=" + profile.get(d.0)) }
         }
         lines.append("Changed settings: " + (diff.isEmpty ? "none" : diff.joined(separator: ", ")))
-        lines.append("Steps: " + (profile.stepsHash() == Profile.builtIn().stepsHash() ? "built-in" : "edited"))
+        lines.append("Steps: " + (profile.stepsHash() == def.stepsHash() ? "built-in" : "edited"))
         return lines.joined(separator: "\n") + "\n"
     }
 
