@@ -198,14 +198,21 @@ struct Section {
 struct RaidInfo {
     let id: String
     let name: String
+    let rooms: Int                     // rooms in a stage: the last one is the room before the card
     let steps: String
     let settings: [(String, String)]   // the default settings of this raid that differ from Profile.defaults
 }
 
 enum Raids {
     static let all: [RaidInfo] = [
-        RaidInfo(id: "curse", name: "Curse City", steps: defaultProfileText, settings: []),
-        RaidInfo(id: "fire", name: "Fire Clan", steps: fireProfileText, settings: []),   // same default times as Curse City
+        RaidInfo(id: "curse", name: "Curse City", rooms: 3, steps: defaultProfileText, settings: []),
+        RaidInfo(id: "fire", name: "Fire Clan", rooms: 3, steps: fireProfileText, settings: []),   // same default times as Curse City
+        // Marines has four rooms: 10 seconds for rooms 1 to 3, 20 for the last one (fight_sN_r4 is 20 already)
+        RaidInfo(id: "marines", name: "Marines", rooms: 4, steps: marinesProfileText, settings: [
+            ("fight_s1_r3", "10"), ("fight_s2_r3", "10"), ("fight_s3_r3", "10"),
+        ]),
+        // Ant Hive: the default times of Curse City, but room 2 of stage 3 took 13 seconds in the recorded run
+        RaidInfo(id: "ant", name: "Ant Hive", rooms: 3, steps: antProfileText, settings: [("fight_s3_r2", "15")]),
     ]
 
     // An unknown or missing name is the first raid: files from before 1.7 have no raid line and are Curse City.
@@ -238,6 +245,8 @@ struct Profile {
         ("fight_s1_r1", "10"), ("fight_s1_r2", "10"), ("fight_s1_r3", "20"),
         ("fight_s2_r1", "10"), ("fight_s2_r2", "10"), ("fight_s2_r3", "20"),
         ("fight_s3_r1", "10"), ("fight_s3_r2", "10"), ("fight_s3_r3", "20"),
+        // a fourth room, only used by raids with four rooms in a stage (Marines)
+        ("fight_s1_r4", "20"), ("fight_s2_r4", "20"), ("fight_s3_r4", "20"),
         ("fight_boss", "30"),
         ("extra_fight", "0"),
         ("menu_delay", "2"),
@@ -297,7 +306,7 @@ struct Profile {
     }
 
     static let timeVars = ["fight_s1_r1", "fight_s1_r2", "fight_s1_r3", "fight_s2_r1", "fight_s2_r2", "fight_s2_r3",
-                           "fight_s3_r1", "fight_s3_r2", "fight_s3_r3", "fight_boss",
+                           "fight_s3_r1", "fight_s3_r2", "fight_s3_r3", "fight_s1_r4", "fight_s2_r4", "fight_s3_r4", "fight_boss",
                            "menu_delay", "card_wait", "load_stage", "load_boss", "load_retry"]
     static let countVars = ["e_presses", "clicks"]
 

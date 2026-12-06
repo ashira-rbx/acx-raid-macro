@@ -13,8 +13,8 @@ using System.Windows.Forms;
 [assembly: AssemblyDescription("Raid macro for Anime Champions X, made by Ashira RBX")]
 [assembly: AssemblyCompany("Ashira RBX")]
 [assembly: AssemblyCopyright("Made by Ashira RBX")]
-[assembly: AssemblyVersion("1.7.0.0")]
-[assembly: AssemblyFileVersion("1.7.0.0")]
+[assembly: AssemblyVersion("1.8.0.0")]
+[assembly: AssemblyFileVersion("1.8.0.0")]
 
 namespace AcxRaidMacro
 {
@@ -138,6 +138,7 @@ namespace AcxRaidMacro
         // settings tab
         readonly Dictionary<string, NumericUpDown> nums = new Dictionary<string, NumericUpDown>();
         Label lblNav = new Label(), lblInteract = new Label();
+        readonly Label[] lblRoom = new Label[4];
         ComboBox cmbHotkey = new ComboBox();
         RadioButton rbBig = new RadioButton(), rbSmall = new RadioButton();
         CheckBox chkGuard = new CheckBox(), chkTop = new CheckBox();
@@ -338,14 +339,15 @@ namespace AcxRaidMacro
             gf.Text = "Fight time: seconds to wait for the enemies to die";
             gf.SetBounds(10, 8, 385, 214);
             t.Controls.Add(gf);
-            L(gf, "Room 1", 122, 26); L(gf, "Room 2", 210, 26); L(gf, "Room 3", 298, 26);
+            for (int r = 1; r <= 4; r++) lblRoom[r - 1] = L(gf, "Room " + r, 34 + r * 88, 26);
             for (int s = 1; s <= 3; s++)
             {
                 int y = 18 + s * 30;
                 L(gf, "Stage " + s, 14, y + 3);
-                for (int r = 1; r <= 3; r++)
+                for (int r = 1; r <= 4; r++)
                     Num(gf, "fight_s" + s + "_r" + r, 22 + r * 88, y, 72, 0, 600, 1, 0.5m);
             }
+            // the fourth column is placed, or hidden, by LayoutFightGrid when a profile is shown
             L(gf, "Boss", 14, 145);
             Num(gf, "fight_boss", 110, 142, 72, 0, 600, 1, 0.5m);
             L(gf, "Extra seconds added to every fight", 14, 181);
@@ -445,6 +447,34 @@ namespace AcxRaidMacro
                 Changed();
             };
             t.Controls.Add(chkTop);
+        }
+
+        // Three columns of fight times, or four narrower ones for a raid with four rooms in a stage.
+        void LayoutFightGrid(int rooms)
+        {
+            bool four = rooms >= 4;
+            for (int r = 1; r <= 4; r++)
+            {
+                int x = four ? 26 + r * 70 : 22 + r * 88;
+                int w = four ? 62 : 72;
+                bool show = r <= 3 || four;
+                lblRoom[r - 1].Left = Scaled(x + (four ? 7 : 12));
+                lblRoom[r - 1].Visible = show;
+                for (int s = 1; s <= 3; s++)
+                {
+                    NumericUpDown n = nums["fight_s" + s + "_r" + r];
+                    n.Left = Scaled(x);
+                    n.Width = Scaled(w);
+                    n.Visible = show;
+                }
+            }
+        }
+
+        // Positions are written for 100 % scaling. Windows scales the controls once the window is laid out,
+        // so the factor is read from a box that is 72 wide at 100 %.
+        int Scaled(int v)
+        {
+            return (int)Math.Round(v * (nums["fight_boss"].Width / 72.0));
         }
 
         void BuildStepsTab()
@@ -852,6 +882,7 @@ namespace AcxRaidMacro
         {
             loading = true;
             cmbRaid.SelectedIndex = Raids.IndexOf(prof.Get("raid"));
+            LayoutFightGrid(Raids.Find(prof.Get("raid")).Rooms);
             foreach (KeyValuePair<string, NumericUpDown> kv in nums)
             {
                 decimal v = (decimal)prof.GetD(kv.Key);
@@ -1085,8 +1116,10 @@ namespace AcxRaidMacro
             switch (id)
             {
                 case "room3+5":
-                    for (int s = 1; s <= 3; s++) Bump("fight_s" + s + "_r3", 5);
-                    msg = "Room 3 now waits " + prof.Get("fight_s1_r3") + " / " + prof.Get("fight_s2_r3") + " / " + prof.Get("fight_s3_r3") + " seconds (stage 1 / 2 / 3).";
+                    // the last room of a stage: room 3, or room 4 in a raid with four rooms
+                    string last = "_r" + Raids.Find(prof.Get("raid")).Rooms;
+                    for (int s = 1; s <= 3; s++) Bump("fight_s" + s + last, 5);
+                    msg = "Room " + last.Substring(2) + " now waits " + prof.Get("fight_s1" + last) + " / " + prof.Get("fight_s2" + last) + " / " + prof.Get("fight_s3" + last) + " seconds (stage 1 / 2 / 3).";
                     break;
                 case "boss+5":
                     Bump("fight_boss", 5);

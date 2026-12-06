@@ -325,20 +325,26 @@ namespace AcxRaidMacro
     class RaidInfo
     {
         public string Id, Name, Steps;
+        public int Rooms;             // rooms in a stage: the last one is the room before the card
         public string[][] Settings;   // the default settings of this raid that differ from Profile.Defaults
     }
 
     static class Raids
     {
         public static readonly RaidInfo[] All = new RaidInfo[] {
-            Make("curse", "Curse City", DefaultProfile.Text, new string[0][]),
-            Make("fire", "Fire Clan", DefaultProfile.Fire, new string[0][]),   // same default times as Curse City
+            Make("curse", "Curse City", 3, DefaultProfile.Text, new string[0][]),
+            Make("fire", "Fire Clan", 3, DefaultProfile.Fire, new string[0][]),   // same default times as Curse City
+            // Marines has four rooms: 10 seconds for rooms 1 to 3, 20 for the last one (fight_sN_r4 is 20 already)
+            Make("marines", "Marines", 4, DefaultProfile.Marines, new string[][] {
+                new string[] { "fight_s1_r3", "10" }, new string[] { "fight_s2_r3", "10" }, new string[] { "fight_s3_r3", "10" } }),
+            // Ant Hive: the default times of Curse City, but room 2 of stage 3 took 13 seconds in the recorded run
+            Make("ant", "Ant Hive", 3, DefaultProfile.Ant, new string[][] { new string[] { "fight_s3_r2", "15" } }),
         };
 
-        static RaidInfo Make(string id, string name, string steps, string[][] settings)
+        static RaidInfo Make(string id, string name, int rooms, string steps, string[][] settings)
         {
             RaidInfo r = new RaidInfo();
-            r.Id = id; r.Name = name; r.Steps = steps; r.Settings = settings;
+            r.Id = id; r.Name = name; r.Rooms = rooms; r.Steps = steps; r.Settings = settings;
             return r;
         }
 
@@ -367,6 +373,8 @@ namespace AcxRaidMacro
             new string[] { "fight_s1_r1", "10" }, new string[] { "fight_s1_r2", "10" }, new string[] { "fight_s1_r3", "20" },
             new string[] { "fight_s2_r1", "10" }, new string[] { "fight_s2_r2", "10" }, new string[] { "fight_s2_r3", "20" },
             new string[] { "fight_s3_r1", "10" }, new string[] { "fight_s3_r2", "10" }, new string[] { "fight_s3_r3", "20" },
+            // a fourth room, only used by raids with four rooms in a stage (Marines)
+            new string[] { "fight_s1_r4", "20" }, new string[] { "fight_s2_r4", "20" }, new string[] { "fight_s3_r4", "20" },
             new string[] { "fight_boss", "30" },
             new string[] { "extra_fight", "0" },
             new string[] { "menu_delay", "2" },
@@ -431,7 +439,7 @@ namespace AcxRaidMacro
 
         public static readonly string[] TimeVars = new string[] {
             "fight_s1_r1", "fight_s1_r2", "fight_s1_r3", "fight_s2_r1", "fight_s2_r2", "fight_s2_r3",
-            "fight_s3_r1", "fight_s3_r2", "fight_s3_r3", "fight_boss",
+            "fight_s3_r1", "fight_s3_r2", "fight_s3_r3", "fight_s1_r4", "fight_s2_r4", "fight_s3_r4", "fight_boss",
             "menu_delay", "card_wait", "load_stage", "load_boss", "load_retry" };
         public static readonly string[] CountVars = new string[] { "e_presses", "clicks" };
 

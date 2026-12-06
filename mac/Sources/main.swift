@@ -118,6 +118,56 @@ func selfTest() -> Int32 {
          (try? Profile.parse("ACX-RAID-MACRO 1\n[settings]\nfight_boss=20\nsettings_ver=4\n\n[section] T\nwait 100\n"))?.get("raid") == "curse")
     flag("the raid name in a file is not case sensitive",
          (try? Profile.parse("ACX-RAID-MACRO 1\n[settings]\nraid=FIRE\n\n[section] T\nwait 100\n"))?.get("raid") == "fire")
+    // Marines: four rooms in a stage. The same numbers as the Windows app (version 1.8).
+    let marines = Profile.builtIn("marines")
+    flag("Marines: five sections", marines.sections.count == 5)
+    if marines.sections.count == 5 {
+        check("Marines: Stage 1", marines.sectionMs(marines.sections[0]), 99329)
+        check("Marines: Stage 2", marines.sectionMs(marines.sections[1]), 100655)
+        check("Marines: Stage 3", marines.sectionMs(marines.sections[2]), 102453)
+        check("Marines: Boss + big and small chest", marines.sectionMs(marines.sections[3]), 80094)
+        check("Marines: Boss + small chest", marines.sectionMs(marines.sections[4]), 72653)
+    }
+    check("Marines: one run, big chest", marines.loopMs(), 382531)
+    var marinesSmall = marines
+    marinesSmall.set("chest", "small")
+    check("Marines: one run, small chest", marinesSmall.loopMs(), 375090)
+    flag("Marines: the steps are exactly the Windows steps of 1.8", marines.stepsHash() == "58388aed02817f5f")
+    flag("Marines: rooms 10 / 10 / 10 / 20 and boss 30", marines.get("raid") == "marines" && Raids.find("marines").rooms == 4 &&
+         marines.get("fight_s1_r1") == "10" && marines.get("fight_s2_r2") == "10" && marines.get("fight_s3_r3") == "10" &&
+         marines.get("fight_s1_r4") == "20" && marines.get("fight_s3_r4") == "20" && marines.get("fight_boss") == "30")
+    flag("the other raids keep three rooms and 20 seconds in room 3", Raids.find("curse").rooms == 3 && Raids.find("fire").rooms == 3 &&
+         p.get("fight_s2_r3") == "20" && fire.get("fight_s2_r3") == "20")
+    if let again = try? Profile.parse(marines.serialize()) {
+        flag("Marines: saved and opened again", again.get("raid") == "marines" && again.serialize() == marines.serialize())
+    } else {
+        flag("Marines: saved and opened again", false)
+    }
+
+    // Ant Hive: three rooms, W held while A or D steer. The same numbers as the Windows app (version 1.8).
+    let ant = Profile.builtIn("ant")
+    flag("Ant Hive: five sections", ant.sections.count == 5)
+    if ant.sections.count == 5 {
+        check("Ant Hive: Stage 1", ant.sectionMs(ant.sections[0]), 79375)
+        check("Ant Hive: Stage 2", ant.sectionMs(ant.sections[1]), 79562)
+        check("Ant Hive: Stage 3", ant.sectionMs(ant.sections[2]), 87203)
+        check("Ant Hive: Boss + big and small chest", ant.sectionMs(ant.sections[3]), 81375)
+        check("Ant Hive: Boss + small chest", ant.sectionMs(ant.sections[4]), 75641)
+    }
+    check("Ant Hive: one run, big chest", ant.loopMs(), 327515)
+    var antSmall = ant
+    antSmall.set("chest", "small")
+    check("Ant Hive: one run, small chest", antSmall.loopMs(), 321781)
+    flag("Ant Hive: the steps are exactly the Windows steps of 1.8", ant.stepsHash() == "b8d76a65bf62a6c4")
+    flag("Ant Hive: rooms 10 / 10 / 20, stage 3 room 2 is 15, boss 30", ant.get("raid") == "ant" && Raids.find("ant").rooms == 3 &&
+         Raids.all.count == 4 && ant.get("fight_s1_r1") == "10" && ant.get("fight_s2_r2") == "10" && ant.get("fight_s3_r2") == "15" &&
+         ant.get("fight_s1_r3") == "20" && ant.get("fight_s3_r3") == "20" && ant.get("fight_boss") == "30")
+    if let again = try? Profile.parse(ant.serialize()) {
+        flag("Ant Hive: saved and opened again", again.get("raid") == "ant" && again.serialize() == ant.serialize())
+    } else {
+        flag("Ant Hive: saved and opened again", false)
+    }
+
     // Switching the raid: keys and hotkey go along, times and chest choice belong to the raid.
     var curseSide = Profile.builtIn("curse")
     curseSide.set("hotkey", "F6")

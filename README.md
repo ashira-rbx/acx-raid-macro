@@ -4,7 +4,7 @@
 
 A raid macro for **Anime Champions X** (Roblox), made by **Ashira RBX**.
 
-It walks through the three raid stages, picks a card, fights the boss, opens the chest and presses Retry, then repeats until you stop it. Two raids are built in: **Curse City** and **Fire Clan**. Every timing and every key press can be changed in the app.
+It walks through the three raid stages, picks a card, fights the boss, opens the chest and presses Retry, then repeats until you stop it. Four raids are built in: **Curse City**, **Fire Clan**, **Marines** and **Ant Hive**. Every timing and every key press can be changed in the app.
 
 ## Download
 
@@ -32,7 +32,7 @@ On a Mac the first start is blocked for the same reason. The [Mac install steps]
 
 1. Turn on **Auto Sprint** in the game's settings. The walking in the macro is timed for sprinting.
 2. Turn on **Auto Attack** in the game. Do this once every time you join the game (new session).
-3. Pick your raid in the **Raid** list at the top left of the app: Curse City or Fire Clan.
+3. Pick your raid in the **Raid** list at the top left of the app: Curse City, Fire Clan, Marines or Ant Hive.
 4. Start the raid and wait until you can move in Stage 1.
 5. Press **F8** (on a MacBook: fn + F8). The macro starts right away.
 6. Press **F8** again to stop.
@@ -57,10 +57,10 @@ Before the first run, check these:
 
 The app remembers your settings and steps. If you changed something and cannot get it back, load a clean copy of the macro:
 
-1. Download the file for your raid: **[raid15.acxmacro](https://github.com/ashira-rbx/acx-raid-macro/releases/latest/download/raid15.acxmacro)** for Curse City, **[fireclan.acxmacro](https://github.com/ashira-rbx/acx-raid-macro/releases/latest/download/fireclan.acxmacro)** for Fire Clan.
+1. Download the file for your raid: **[raid15.acxmacro](https://github.com/ashira-rbx/acx-raid-macro/releases/latest/download/raid15.acxmacro)** for Curse City, **[fireclan.acxmacro](https://github.com/ashira-rbx/acx-raid-macro/releases/latest/download/fireclan.acxmacro)** for Fire Clan, **[marines.acxmacro](https://github.com/ashira-rbx/acx-raid-macro/releases/latest/download/marines.acxmacro)** for Marines, **[anthive.acxmacro](https://github.com/ashira-rbx/acx-raid-macro/releases/latest/download/anthive.acxmacro)** for Ant Hive.
 2. In the app click **Open** at the top and pick the file. The Raid list switches to the raid of the file.
 
-Each file is the macro exactly as it comes with version 1.7: the same steps and the same times (third rooms 20 seconds, boss fight 30 seconds, big chest). They work in the Windows app and in the Mac app. Loading one replaces all your own changes to settings and steps. On Windows that includes the menu navigation key, which goes back to `\`.
+Each file is the macro exactly as it comes with version 1.8: the same steps and the same times (last room of a stage 20 seconds, boss fight 30 seconds, big chest). Marines has four rooms in a stage, so the app shows a Room 4 time for it. They work in the Windows app and in the Mac app. Loading one replaces all your own changes to settings and steps. On Windows that includes the menu navigation key, which goes back to `\`.
 
 **Reset to default** at the top right of the app does the same for the raid that is selected, without a download. The files are also in the [macros](macros) folder.
 

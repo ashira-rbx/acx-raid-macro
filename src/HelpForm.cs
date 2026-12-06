@@ -52,10 +52,10 @@ namespace AcxRaidMacro
                 new HelpTopic("Next Stage or Retry is not pressed",
                     "Most of the time the enemies of the last room, or the boss, are not dead yet when the macro presses the button." + N +
                     B + autoAttack + N +
-                    B + "Next Stage is not pressed: add 5 to 10 seconds to Room 3." + N +
+                    B + "Next Stage is not pressed: add 5 to 10 seconds to the last room (Room 3, in Marines Room 4)." + N +
                     B + "Retry is not pressed: add 5 to 10 seconds to the boss fight." + N +
                     B + "The cards are not picked either: open \"Cards (buffs) are not picked\" on the left. It is the same menu key.",
-                    "room3+5", "Room 3: +5 seconds", "boss+5", "Boss fight: +5 seconds"),
+                    "room3+5", "Last room: +5 seconds", "boss+5", "Boss fight: +5 seconds"),
 
                 new HelpTopic("The character walks the wrong way",
                     B + "Auto Sprint is ON in the game's settings. Without it every walk is too short." + N +

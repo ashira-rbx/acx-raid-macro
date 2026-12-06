@@ -56,10 +56,10 @@ enum HelpTopics {
             HelpTopic(title: "Next Stage or Retry is not pressed", text:
                 "Most of the time the enemies of the last room, or the boss, are not dead yet when the macro presses the button." + n +
                 b + autoAttack + n +
-                b + "Next Stage is not pressed: add 5 to 10 seconds to Room 3." + n +
+                b + "Next Stage is not pressed: add 5 to 10 seconds to the last room (Room 3, in Marines Room 4)." + n +
                 b + "Retry is not pressed: add 5 to 10 seconds to the boss fight." + n +
                 b + "The cards are not picked either: open \"Cards (buffs) are not picked\" on the left. It is the same menu key.",
-                fixes: [HelpFix(id: "room3+5", label: "Room 3: +5 seconds"), HelpFix(id: "boss+5", label: "Boss fight: +5 seconds")]),
+                fixes: [HelpFix(id: "room3+5", label: "Last room: +5 seconds"), HelpFix(id: "boss+5", label: "Boss fight: +5 seconds")]),
 
             HelpTopic(title: "The character walks the wrong way", text:
                 b + "Auto Sprint is ON in the game's settings. Without it every walk is too short." + n +

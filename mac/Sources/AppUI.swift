@@ -14,7 +14,7 @@ enum AppMode {
 
 final class MacroApp: NSObject, NSApplicationDelegate, NSWindowDelegate, NSTextFieldDelegate {
     static let appTitle = "ACX Raid Macro"
-    static let versionText = "version 1.7 for Mac"
+    static let versionText = "version 1.8 for Mac"
 
     var mode = AppMode.normal
 
@@ -27,6 +27,7 @@ final class MacroApp: NSObject, NSApplicationDelegate, NSWindowDelegate, NSTextF
     var tabs: NSTabView!
     var profileLabel: NSTextField!
     var raidPopup: NSPopUpButton!
+    var room4Views: [NSView] = []   // the fourth column of fight times, shown for raids with four rooms
     var startButton: NSButton!
     var statusLabel: NSTextField!
     var summaryLabel: NSTextField!
@@ -314,15 +315,17 @@ final class MacroApp: NSObject, NSApplicationDelegate, NSWindowDelegate, NSTextF
         v.addSubview(keyModePopup)
 
         addLabel(v, "Fight time for each room (seconds)", x0, 192, 380, bold: true)
-        for r in 0..<3 {
+        for r in 0..<4 {
             let l = addLabel(v, "Room \(r + 1)", x0 + 86 + CGFloat(r) * 80, 218, 64, size: 12, gray: true)
             l.alignment = .center
+            if r == 3 { room4Views.append(l) }
         }
         for s in 1...3 {
             let y = 240 + CGFloat(s - 1) * 28
             addLabel(v, "Stage \(s)", x0, y + 3, 80)
-            for r in 1...3 {
-                addNumber(v, "fight_s\(s)_r\(r)", x0 + 86 + CGFloat(r - 1) * 80, y)
+            for r in 1...4 {
+                let field = addNumber(v, "fight_s\(s)_r\(r)", x0 + 86 + CGFloat(r - 1) * 80, y)
+                if r == 4 { room4Views.append(field) }
             }
         }
         addRow(v, "Boss fight:", "fight_boss", x0, 330, 240)
@@ -443,6 +446,8 @@ final class MacroApp: NSObject, NSApplicationDelegate, NSWindowDelegate, NSTextF
         refreshFields()
         refreshKeys()
         raidPopup.selectItem(at: Raids.index(of: profile.get("raid")))
+        let fourRooms = Raids.find(profile.get("raid")).rooms >= 4
+        for view in room4Views { view.isHidden = !fourRooms }
         var hk = profile.get("hotkey").uppercased()
         if hotkeyPopup.itemTitles.firstIndex(of: hk) == nil { hk = "F8"; profile.set("hotkey", hk) }
         hotkeyPopup.selectItem(withTitle: hk)
@@ -975,8 +980,11 @@ final class MacroApp: NSObject, NSApplicationDelegate, NSWindowDelegate, NSTextF
         var msg = ""
         switch id {
         case "room3+5":
-            for s in 1...3 { bump("fight_s\(s)_r3", 5) }
-            msg = "Room 3 now waits " + shown("fight_s1_r3") + " / " + shown("fight_s2_r3") + " / " + shown("fight_s3_r3") + " seconds (stage 1 / 2 / 3)."
+            // the last room of a stage: room 3, or room 4 in a raid with four rooms
+            let lastRoom: Int = Raids.find(profile.get("raid")).rooms
+            let last = "_r\(lastRoom)"
+            for s in 1...3 { bump("fight_s\(s)" + last, 5) }
+            msg = "Room \(lastRoom) now waits " + shown("fight_s1" + last) + " / " + shown("fight_s2" + last) + " / " + shown("fight_s3" + last) + " seconds (stage 1 / 2 / 3)."
         case "boss+5":
             bump("fight_boss", 5)
             msg = "The boss fight now waits " + shown("fight_boss") + " seconds."
@@ -1090,6 +1098,17 @@ final class MacroApp: NSObject, NSApplicationDelegate, NSWindowDelegate, NSTextF
                 try? data.write(to: URL(fileURLWithPath: dir).appendingPathComponent("tab\(i).png"))
             }
         }
+        // the Settings tab once more with a raid that has four rooms
+        let shownProfile = profile
+        profile = Profile.builtIn("marines")
+        refreshAll()
+        tabs.selectTabViewItem(at: 0)
+        v.layoutSubtreeIfNeeded()
+        window.displayIfNeeded()
+        RunLoop.current.run(until: Date().addingTimeInterval(0.3))
+        writePicture(of: v, to: (dir as NSString).appendingPathComponent("tab0_marines.png"))
+        profile = shownProfile
+        refreshAll()
         let cs = tabs.contentRect.size
         print("snapshots written; tab content size \(Int(cs.width)) x \(Int(cs.height))")
         renderHelpSnapshots(dir)

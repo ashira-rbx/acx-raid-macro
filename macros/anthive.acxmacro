@@ -1,0 +1,254 @@
+﻿ACX-RAID-MACRO 1
+# Times in [settings] are seconds. Times in steps are milliseconds or a setting name.
+[settings]
+nav_key=43
+interact_key=18
+hotkey=F8
+raid=ant
+fight_s1_r1=10
+fight_s1_r2=10
+fight_s1_r3=20
+fight_s2_r1=10
+fight_s2_r2=10
+fight_s2_r3=20
+fight_s3_r1=10
+fight_s3_r2=15
+fight_s3_r3=20
+fight_s1_r4=20
+fight_s2_r4=20
+fight_s3_r4=20
+fight_boss=30
+extra_fight=0
+menu_delay=2
+card_wait=5
+load_stage=6
+load_boss=9
+load_retry=13
+chest=big
+e_presses=10
+clicks=3
+tap_ms=140
+loops=0
+countdown=5
+focus_guard=1
+topmost=1
+settings_ver=4
+
+[section] Stage 1
+when=always
+enabled=1
+hold W 2828 ; Walk to room 1
+wait fight_s1_r1
+down W ; Walk to room 2
+wait 1703
+hold A 1329
+wait 578
+hold A 281
+wait 1078
+up W
+wait fight_s1_r2
+down W ; Walk to room 3
+wait 1438
+hold D 844
+wait 2796
+up W
+wait fight_s1_r3
+press NAV ; Pick the card (menu navigation on)
+wait menu_delay
+press Right ; The game's update log button
+wait menu_delay
+press Right ; The card
+wait menu_delay
+press Enter
+wait card_wait
+press NAV ; Press Next Stage
+wait menu_delay
+press NAV
+wait menu_delay
+press Right ; The game's update log button
+wait menu_delay
+press Right ; Next Stage
+wait menu_delay
+press Enter
+wait 100
+press NAV ; Menu navigation off
+wait load_stage
+
+[section] Stage 2
+when=always
+enabled=1
+hold W 2765 ; Walk to room 1
+wait fight_s2_r1
+down W ; Walk to room 2
+wait 1203
+hold A 250
+wait 625
+hold A 562
+wait 516
+hold A 719
+wait 547
+hold A 140
+wait 516
+up W
+wait fight_s2_r2
+down W ; Walk to room 3
+wait 1031
+hold D 406
+wait 469
+hold D 391
+wait 2125
+hold D 265
+wait 532
+up W
+wait fight_s2_r3
+press NAV ; Pick the card (menu navigation on)
+wait menu_delay
+press Right ; The game's update log button
+wait menu_delay
+press Right ; The card
+wait menu_delay
+press Enter
+wait card_wait
+press NAV ; Press Next Stage
+wait menu_delay
+press NAV
+wait menu_delay
+press Right ; The game's update log button
+wait menu_delay
+press Right ; Next Stage
+wait menu_delay
+press Enter
+wait 100
+press NAV ; Menu navigation off
+wait load_stage
+
+[section] Stage 3
+when=always
+enabled=1
+hold W 2547 ; Walk to room 1
+wait fight_s3_r1
+down W ; Walk to room 2
+wait 625
+hold A 281
+wait 1156
+hold A 750
+wait 485
+hold A 625
+wait 1359
+up W
+wait fight_s3_r2
+down W ; Walk to room 3
+wait 719
+hold D 359
+wait 406
+hold D 250
+wait 860
+hold D 265
+wait 891
+hold D 125
+wait 1000
+up W
+wait fight_s3_r3
+press NAV ; Pick the card (menu navigation on)
+wait menu_delay
+press Right ; The game's update log button
+wait menu_delay
+press Right ; The card
+wait menu_delay
+press Enter
+wait card_wait
+press NAV ; Press Next Stage
+wait menu_delay
+press NAV
+wait menu_delay
+press Right ; The game's update log button
+wait menu_delay
+press Right ; Next Stage
+wait menu_delay
+press Enter
+wait 100
+press NAV ; Menu navigation off
+wait load_boss
+
+[section] Boss + big and small chest
+when=chest:big
+enabled=1
+down D ; Position reset: walk right, then into the corner
+wait 1797
+down W
+wait 3500
+up D
+wait 16
+up W
+wait 140
+hold A 1328 ; Walk to the boss
+wait 250
+hold W 2610
+wait fight_boss ; Boss fight
+hold D 344 ; Step over to the chests
+wait 296
+hold W 813
+wait 766
+press INTERACT 3 300 ; Open the small chest
+wait 300
+hold A 300 ; A step left, to the big chest
+wait 300
+press INTERACT e_presses 300 ; Open the big chest
+wait 2800
+click 50.4 60.8 clicks 1100 ; Click to continue
+wait 1735
+press NAV ; Menu navigation on
+wait menu_delay
+press Down
+wait menu_delay
+press Left ; Select Retry
+wait menu_delay
+press Enter
+wait menu_delay
+press Up
+wait menu_delay
+press Right ; Select Retry in the pop-up
+wait menu_delay
+press Enter
+wait 100
+press NAV ; Menu navigation off
+wait load_retry ; Raid restarts
+
+[section] Boss + small chest
+when=chest:small
+enabled=1
+down D ; Position reset: walk right, then into the corner
+wait 1797
+down W
+wait 3500
+up D
+wait 16
+up W
+wait 140
+hold A 1328 ; Walk to the boss
+wait 250
+hold W 2610
+wait fight_boss ; Boss fight
+hold D 344 ; Step over to the small chest
+wait 296
+hold W 813
+wait 766
+press INTERACT ; Open the small chest
+wait 6600
+click 57.3 37.3 1 1100 ; Click to continue
+wait 2781
+press NAV ; Menu navigation on
+wait menu_delay
+press Right ; Select Retry
+wait menu_delay
+press Enter
+wait menu_delay
+press Down
+wait menu_delay
+press Right ; Select Retry in the pop-up
+wait menu_delay
+press Enter
+wait 100
+press NAV ; Menu navigation off
+wait load_retry ; Raid restarts
+
