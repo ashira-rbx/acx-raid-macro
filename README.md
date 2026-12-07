@@ -60,7 +60,7 @@ The app remembers your settings and steps. If you changed something and cannot g
 1. Download the file for your raid: **[raid15.acxmacro](https://github.com/ashira-rbx/acx-raid-macro/releases/latest/download/raid15.acxmacro)** for Curse City, **[fireclan.acxmacro](https://github.com/ashira-rbx/acx-raid-macro/releases/latest/download/fireclan.acxmacro)** for Fire Clan, **[marines.acxmacro](https://github.com/ashira-rbx/acx-raid-macro/releases/latest/download/marines.acxmacro)** for Marines, **[anthive.acxmacro](https://github.com/ashira-rbx/acx-raid-macro/releases/latest/download/anthive.acxmacro)** for Ant Hive.
 2. In the app click **Open** at the top and pick the file. The Raid list switches to the raid of the file.
 
-Each file is the macro exactly as it comes with version 1.8: the same steps and the same times (last room of a stage 20 seconds, boss fight 30 seconds, big chest). Marines has four rooms in a stage, so the app shows a Room 4 time for it. They work in the Windows app and in the Mac app. Loading one replaces all your own changes to settings and steps. On Windows that includes the menu navigation key, which goes back to `\`.
+Each file is the macro exactly as it comes with version 1.9: the same steps and the same times (last room of a stage 20 seconds, boss fight 30 seconds, big chest). Marines has four rooms in a stage, so the app shows a Room 4 time for it. They work in the Windows app and in the Mac app. Loading one replaces all your own changes to settings and steps. On Windows that includes the menu navigation key, which goes back to `\`.
 
 **Reset to default** at the top right of the app does the same for the raid that is selected, without a download. The files are also in the [macros](macros) folder.
 

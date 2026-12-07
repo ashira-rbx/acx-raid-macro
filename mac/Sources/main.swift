@@ -118,21 +118,38 @@ func selfTest() -> Int32 {
          (try? Profile.parse("ACX-RAID-MACRO 1\n[settings]\nfight_boss=20\nsettings_ver=4\n\n[section] T\nwait 100\n"))?.get("raid") == "curse")
     flag("the raid name in a file is not case sensitive",
          (try? Profile.parse("ACX-RAID-MACRO 1\n[settings]\nraid=FIRE\n\n[section] T\nwait 100\n"))?.get("raid") == "fire")
-    // Marines: four rooms in a stage. The same numbers as the Windows app (version 1.8).
+    // Marines: four rooms in a stage. The same numbers as the Windows app (version 1.9).
     let marines = Profile.builtIn("marines")
     flag("Marines: five sections", marines.sections.count == 5)
     if marines.sections.count == 5 {
-        check("Marines: Stage 1", marines.sectionMs(marines.sections[0]), 99329)
-        check("Marines: Stage 2", marines.sectionMs(marines.sections[1]), 100655)
-        check("Marines: Stage 3", marines.sectionMs(marines.sections[2]), 102453)
+        check("Marines: Stage 1", marines.sectionMs(marines.sections[0]), 99313)
+        check("Marines: Stage 2", marines.sectionMs(marines.sections[1]), 100281)
+        check("Marines: Stage 3", marines.sectionMs(marines.sections[2]), 102422)
         check("Marines: Boss + big and small chest", marines.sectionMs(marines.sections[3]), 80094)
         check("Marines: Boss + small chest", marines.sectionMs(marines.sections[4]), 72653)
     }
-    check("Marines: one run, big chest", marines.loopMs(), 382531)
+    check("Marines: one run, big chest", marines.loopMs(), 382110)
     var marinesSmall = marines
     marinesSmall.set("chest", "small")
-    check("Marines: one run, small chest", marinesSmall.loopMs(), 375090)
-    flag("Marines: the steps are exactly the Windows steps of 1.8", marines.stepsHash() == "58388aed02817f5f")
+    check("Marines: one run, small chest", marinesSmall.loopMs(), 374669)
+    flag("Marines: the steps are exactly the Windows steps of 1.9", marines.stepsHash() == "d7ef431acf7b73ee")
+    // 1.8 left the fountain with D alone. A save or a file that still has those built-in steps gets the new steps,
+    // and keeps its times.
+    let marines18Text = marinesProfileText
+        .replacingOccurrences(of: "hold W 5359 ; Walk to room 1 (into the fountain)\nwait fight_s1_r1\ndown W ; Walk to room 2 (W and D together out of the fountain)\ndown D\nwait 3031\nup W\nwait 32\nup D\nwait 359\nhold A 188\nwait 203\nhold W 2578\nwait 125\nhold A 469\nwait fight_s1_r2\nhold D 5656 ; Walk to room 3\n", with: "hold W 4953 ; Walk to room 1 (up to the fountain)\nwait fight_s1_r1\nhold D 2282 ; Walk to room 2\nwait 390\nhold A 219\nwait 141\nhold W 3375\nwait 156\nhold A 625\nwait fight_s1_r2\nhold D 5875 ; Walk to room 3\n")
+        .replacingOccurrences(of: "hold W 6297 ; Walk to room 1 (into the fountain)\nwait fight_s2_r1\ndown W ; Walk to room 2 (W and D together out of the fountain)\ndown D\nwait 3031\nup W\nwait 32\nup D\nwait 359\nhold A 188\nwait 203\nhold W 2578\nwait 125\nhold A 469\nwait fight_s2_r2\nhold D 5656 ; Walk to room 3\n", with: "hold W 6297 ; Walk to room 1 (up to the fountain)\nwait fight_s2_r1\nhold D 2312 ; Walk to room 2\nwait 453\nhold A 235\nwait 78\nhold W 3375\nwait 93\nhold A 610\nwait fight_s2_r2\nhold D 5859 ; Walk to room 3\n")
+        .replacingOccurrences(of: "hold W 5547 ; Walk to room 1 (into the fountain)\nwait fight_s3_r1\ndown W ; Walk to room 2 (W and D together out of the fountain)\ndown D\nwait 3031\nup W\nwait 32\nup D\nwait 359\nhold A 188\nwait 203\nhold W 2578\nwait 125\nhold A 469\nwait fight_s3_r2\nhold D 5656 ; Walk to room 3\n", with: "hold W 5547 ; Walk to room 1 (up to the fountain)\nwait fight_s3_r1\nhold D 1922 ; Walk to room 2\nwait 312\nhold A 282\nwait 93\nhold W 3375\nwait 141\nhold A 625\nwait fight_s3_r2\nhold D 5922 ; Walk to room 3\n")
+    if var old = try? Profile.parse(marines18Text) {
+        old.set("raid", "marines")
+        old.set("fight_s2_r4", "33")
+        flag("Marines: the steps of 1.8 are recognised", old.stepsHash() == "58388aed02817f5f")
+        flag("Marines: untouched steps of 1.8 are replaced with the new steps, the times stay",
+             old.upgradeUntouchedSteps() && old.stepsHash() == marines.stepsHash() && old.get("fight_s2_r4") == "33" && old.get("raid") == "marines")
+    } else {
+        flag("Marines: the steps of 1.8 open", false)
+    }
+    var antKeeps = Profile.builtIn("ant")
+    flag("steps of the current version are left alone", !antKeeps.upgradeUntouchedSteps() && antKeeps.stepsHash() == Profile.builtIn("ant").stepsHash())
     flag("Marines: rooms 10 / 10 / 10 / 20 and boss 30", marines.get("raid") == "marines" && Raids.find("marines").rooms == 4 &&
          marines.get("fight_s1_r1") == "10" && marines.get("fight_s2_r2") == "10" && marines.get("fight_s3_r3") == "10" &&
          marines.get("fight_s1_r4") == "20" && marines.get("fight_s3_r4") == "20" && marines.get("fight_boss") == "30")

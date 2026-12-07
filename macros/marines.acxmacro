@@ -37,17 +37,22 @@ settings_ver=4
 [section] Stage 1
 when=always
 enabled=1
-hold W 4953 ; Walk to room 1 (up to the fountain)
+hold W 5359 ; Walk to room 1 (into the fountain)
 wait fight_s1_r1
-hold D 2282 ; Walk to room 2
-wait 390
-hold A 219
-wait 141
-hold W 3375
-wait 156
-hold A 625
+down W ; Walk to room 2 (W and D together out of the fountain)
+down D
+wait 3031
+up W
+wait 32
+up D
+wait 359
+hold A 188
+wait 203
+hold W 2578
+wait 125
+hold A 469
 wait fight_s1_r2
-hold D 5875 ; Walk to room 3
+hold D 5656 ; Walk to room 3
 wait fight_s1_r3
 hold W 4813 ; Walk to room 4
 wait fight_s1_r4
@@ -75,17 +80,22 @@ wait load_stage
 [section] Stage 2
 when=always
 enabled=1
-hold W 6297 ; Walk to room 1 (up to the fountain)
+hold W 6297 ; Walk to room 1 (into the fountain)
 wait fight_s2_r1
-hold D 2312 ; Walk to room 2
-wait 453
-hold A 235
-wait 78
-hold W 3375
-wait 93
-hold A 610
+down W ; Walk to room 2 (W and D together out of the fountain)
+down D
+wait 3031
+up W
+wait 32
+up D
+wait 359
+hold A 188
+wait 203
+hold W 2578
+wait 125
+hold A 469
 wait fight_s2_r2
-hold D 5859 ; Walk to room 3
+hold D 5656 ; Walk to room 3
 wait fight_s2_r3
 hold W 4843 ; Walk to room 4
 wait fight_s2_r4
@@ -113,17 +123,22 @@ wait load_stage
 [section] Stage 3
 when=always
 enabled=1
-hold W 5547 ; Walk to room 1 (up to the fountain)
+hold W 5547 ; Walk to room 1 (into the fountain)
 wait fight_s3_r1
-hold D 1922 ; Walk to room 2
-wait 312
-hold A 282
-wait 93
-hold W 3375
-wait 141
-hold A 625
+down W ; Walk to room 2 (W and D together out of the fountain)
+down D
+wait 3031
+up W
+wait 32
+up D
+wait 359
+hold A 188
+wait 203
+hold W 2578
+wait 125
+hold A 469
 wait fight_s3_r2
-hold D 5922 ; Walk to room 3
+hold D 5656 ; Walk to room 3
 wait fight_s3_r3
 hold W 4734 ; Walk to room 4
 wait fight_s3_r4

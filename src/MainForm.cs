@@ -13,8 +13,8 @@ using System.Windows.Forms;
 [assembly: AssemblyDescription("Raid macro for Anime Champions X, made by Ashira RBX")]
 [assembly: AssemblyCompany("Ashira RBX")]
 [assembly: AssemblyCopyright("Made by Ashira RBX")]
-[assembly: AssemblyVersion("1.8.0.0")]
-[assembly: AssemblyFileVersion("1.8.0.0")]
+[assembly: AssemblyVersion("1.9.0.0")]
+[assembly: AssemblyFileVersion("1.9.0.0")]
 
 namespace AcxRaidMacro
 {
@@ -704,6 +704,7 @@ namespace AcxRaidMacro
                 return;
             }
             Profile p = null;
+            bool upgraded = false;
             if (!NoSavedState)
             {
                 try
@@ -720,11 +721,15 @@ namespace AcxRaidMacro
                         if (Profile.SavedSettingsVer(text) >= Profile.SettingsVerNumber)
                         {
                             Profile q = Profile.Parse(text);
-                            if (q.Get("raid") == to.Id && q.Sections.Count > 0) p = q;
+                            if (q.Get("raid") == to.Id && q.Sections.Count > 0)
+                            {
+                                p = q;
+                                upgraded = p.UpgradeUntouchedSteps();   // built-in steps of an older version: take the new ones
+                            }
                         }
                     }
                 }
-                catch { p = null; }
+                catch { p = null; upgraded = false; }
             }
             bool saved = p != null;
             if (!saved)
@@ -737,6 +742,7 @@ namespace AcxRaidMacro
             SaveState();
             AddLog("Raid: " + to.Name + (saved ? ", with the steps and times you last used for it." : ", with its built-in steps and times.") +
                 " One raid takes about " + Dur(prof.LoopMs()) + ".");
+            if (upgraded) AddLog("The macro steps of this raid were updated to the new version. Your times were kept.");
         }
 
         void LoadStartupProfile()

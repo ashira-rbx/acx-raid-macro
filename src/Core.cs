@@ -671,8 +671,12 @@ namespace AcxRaidMacro
             return t;
         }
 
-        // Fingerprints of the built-in steps of earlier versions (1.0 and 1.1).
-        static readonly string[] OldBuiltInSteps = new string[] { "14593edbdae53050", "ef23fdc1b5823dda", "29db7a705c9064b2", "b3777978f4e39094" };
+        // Fingerprints of the built-in steps of earlier versions and the raid they are for:
+        // Curse City before 1.6, and Marines of 1.8 (it could get stuck in the fountain).
+        static readonly string[][] OldBuiltInSteps = new string[][] {
+            new string[] { "14593edbdae53050", "curse" }, new string[] { "ef23fdc1b5823dda", "curse" },
+            new string[] { "29db7a705c9064b2", "curse" }, new string[] { "b3777978f4e39094", "curse" },
+            new string[] { "58388aed02817f5f", "marines" } };
 
         // Fingerprint of the sections (names, conditions and steps), without the on/off ticks.
         public string StepsHash()
@@ -695,8 +699,10 @@ namespace AcxRaidMacro
         // replace them with the current built-in steps. Settings are kept.
         public bool UpgradeUntouchedSteps()
         {
-            if (Array.IndexOf(OldBuiltInSteps, StepsHash()) < 0) return false;
-            Profile fresh = BuiltIn();
+            string hash = StepsHash(), raid = null;
+            foreach (string[] old in OldBuiltInSteps) if (old[0] == hash) raid = old[1];
+            if (raid == null) return false;
+            Profile fresh = BuiltIn(raid);
             if (fresh.Sections.Count == Sections.Count)
                 for (int i = 0; i < Sections.Count; i++) fresh.Sections[i].Enabled = Sections[i].Enabled;
             Sections = fresh.Sections;

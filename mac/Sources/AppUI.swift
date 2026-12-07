@@ -14,7 +14,7 @@ enum AppMode {
 
 final class MacroApp: NSObject, NSApplicationDelegate, NSWindowDelegate, NSTextFieldDelegate {
     static let appTitle = "ACX Raid Macro"
-    static let versionText = "version 1.8 for Mac"
+    static let versionText = "version 1.9 for Mac"
 
     var mode = AppMode.normal
 
@@ -676,11 +676,13 @@ final class MacroApp: NSObject, NSApplicationDelegate, NSWindowDelegate, NSTextF
 
         var next = Profile.builtIn(to.id)
         var saved = false
+        var upgraded = false
         if let text = try? String(contentsOfFile: MacroApp.raidStatePath(to.id), encoding: .utf8),
            Profile.savedSettingsVer(text) >= Profile.settingsVerNumber,
            let q = try? Profile.parse(text), q.get("raid") == to.id, !q.sections.isEmpty {
             next = q
             saved = true
+            upgraded = next.upgradeUntouchedSteps()   // built-in steps of an older version: take the new ones
         }
         if !saved { next.set("chest", profile.get("chest")) }
         next.keepShared(from: profile)
@@ -690,6 +692,7 @@ final class MacroApp: NSObject, NSApplicationDelegate, NSWindowDelegate, NSTextF
         saveState()
         let how: String = saved ? ", with the steps and times you last used for it." : ", with its built-in steps and times."
         addLog("Raid: " + to.name + how + " One raid takes about " + Profile.formatDuration(profile.loopMs()) + ".")
+        if upgraded { addLog("The macro steps of this raid were updated to the new version. Your times were kept.") }
     }
 
     func saveState() {

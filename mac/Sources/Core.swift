@@ -504,8 +504,12 @@ struct Profile {
         return t
     }
 
-    // Fingerprints of the built-in steps of earlier versions (1.0 and 1.1), the same values as in the Windows app.
-    static let oldBuiltInSteps = ["14593edbdae53050", "ef23fdc1b5823dda", "29db7a705c9064b2", "b3777978f4e39094"]
+    // Fingerprints of the built-in steps of earlier versions and the raid they are for, the same values as in
+    // the Windows app: Curse City before 1.6, and Marines of 1.8 (it could get stuck in the fountain).
+    static let oldBuiltInSteps: [String: String] = [
+        "14593edbdae53050": "curse", "ef23fdc1b5823dda": "curse", "29db7a705c9064b2": "curse", "b3777978f4e39094": "curse",
+        "58388aed02817f5f": "marines",
+    ]
 
     // Fingerprint of the sections (names, conditions and steps), without the on/off ticks.
     func stepsHash() -> String {
@@ -526,8 +530,8 @@ struct Profile {
     // If the steps are still exactly the built-in steps of an older version (nobody edited them),
     // replace them with the current built-in steps. Settings are kept.
     mutating func upgradeUntouchedSteps() -> Bool {
-        if !Profile.oldBuiltInSteps.contains(stepsHash()) { return false }
-        var fresh = Profile.builtIn()
+        guard let raid = Profile.oldBuiltInSteps[stepsHash()] else { return false }
+        var fresh = Profile.builtIn(raid)
         if fresh.sections.count == sections.count {
             for i in 0..<sections.count { fresh.sections[i].enabled = sections[i].enabled }
         }
