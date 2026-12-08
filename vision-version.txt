@@ -1,6 +1,6 @@
 # ACX Raid Vision reads this file when it opens, to see whether a newer version is out.
 # After a release: put the new version number in the first line. The second line is the Patreon post with the download.
 # The third line is the Discord invite where the demo is handed out; change it only if that invite changes.
-version=0.9.21
+version=0.9.29
 link=https://www.patreon.com/AshiraRBX/posts/acx-raid-vision-177395302
 demo=https://discord.gg/3MgemHU2tF
